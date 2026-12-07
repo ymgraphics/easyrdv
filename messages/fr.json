@@ -1,4 +1,70 @@
 {
   "app": { "name": "easyrdv", "tagline": "Prise de rendez-vous en ligne pour médecins, avec rappels WhatsApp." },
-  "language": { "label": "Langue", "fr": "Français", "ar": "العربية", "en": "English" }
+  "language": { "label": "Langue", "fr": "Français", "ar": "العربية", "en": "English" },
+  "nav": { "main": "Tableau de bord", "today": "Aujourd'hui", "appointments": "Rendez-vous", "patients": "Patients" },
+  "status": {
+    "pending": "En attente",
+    "confirmed": "Confirmé",
+    "checked_in": "Arrivé",
+    "completed": "Terminé",
+    "cancelled_by_patient": "Annulé par le patient",
+    "cancelled_by_clinic": "Annulé par le cabinet",
+    "no_show": "Absent",
+    "rescheduled": "Reporté"
+  },
+  "source": {
+    "public_link": "Lien de réservation",
+    "qr_code": "QR code",
+    "widget": "Widget du site",
+    "staff": "Équipe",
+    "walk_in": "Sans rendez-vous"
+  },
+  "table": {
+    "clearSearch": "Effacer la recherche",
+    "sortBy": "Trier par {label}{direction, select, asc {, ordre croissant} desc {, ordre décroissant} other {}}"
+  },
+  "today": {
+    "title": "Aujourd'hui",
+    "demo": {
+      "title": "Vous consultez des données d'exemple",
+      "body": "Ces patients et ces rendez-vous sont des exemples. Vos modifications ne sont pas enregistrées tant que la connexion et la base de données ne sont pas branchées."
+    },
+    "counters": {
+      "label": "La journée en chiffres",
+      "booked": "Réservés",
+      "bookedContext": "Rendez-vous du jour, hors annulations",
+      "confirmed": "Confirmés",
+      "confirmedContext": "Pas encore arrivés",
+      "waiting": "En salle d'attente",
+      "waitingContext": "Patients arrivés",
+      "done": "Terminés",
+      "doneContext": "Consultations terminées",
+      "free": "Créneaux libres",
+      "freeContext": "Encore réservables aujourd'hui"
+    },
+    "schedule": "Planning",
+    "next": { "title": "Prochain patient", "firstVisit": "Première visite", "none": "Personne n'attend et il ne reste aucune consultation aujourd'hui." },
+    "actions": { "checkIn": "Marquer arrivé", "complete": "Terminer", "noShow": "Absent", "call": "Appeler" }
+  },
+  "appointments": {
+    "title": "Rendez-vous",
+    "search": "Rechercher par nom ou téléphone du patient",
+    "empty": "Aucun rendez-vous ne correspond à cette recherche.",
+    "columns": { "when": "Date et heure", "patient": "Patient", "service": "Prestation", "status": "Statut", "source": "Origine" }
+  },
+  "patients": {
+    "title": "Patients",
+    "search": "Rechercher par nom ou téléphone",
+    "empty": "Aucun patient ne correspond à cette recherche.",
+    "never": "Aucune visite",
+    "consent": { "yes": "Accepté", "no": "Non accepté" },
+    "columns": {
+      "name": "Nom",
+      "phone": "Téléphone",
+      "visits": "Visites",
+      "noShows": "Absences",
+      "whatsapp": "Messages WhatsApp",
+      "lastVisit": "Dernière visite"
+    }
+  }
 }

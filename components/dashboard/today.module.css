@@ -1,0 +1,179 @@
+.head {
+  display: grid;
+  gap: 4px;
+}
+
+.title {
+  font-size: var(--text-3xl);
+}
+
+.sub {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.kpis {
+  display: grid;
+  /* 128px keeps two cards per row at 320px wide, so the schedule stays near the top on a phone. */
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 16px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.region {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.regionTitle {
+  font-size: var(--text-lg);
+}
+
+.card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 20px;
+}
+
+.row + .row {
+  border-block-start: 1px solid var(--border-subtle);
+}
+
+.row[data-done="true"] .who {
+  color: var(--text-muted);
+}
+
+.time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.patient {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.text {
+  display: grid;
+  min-width: 0;
+}
+
+.who,
+.what {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.who {
+  font-weight: 500;
+}
+
+.what {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.actions {
+  display: flex;
+  gap: 4px;
+}
+
+.call {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-control);
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.call:hover {
+  background: var(--surface-muted);
+}
+
+.next {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+}
+
+.nextTime {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.nextActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.empty {
+  margin: 0;
+  padding: 20px;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 960px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The next patient comes first on a phone: it is what the doctor acts on. */
+  .columns > :last-child {
+    order: -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .row {
+    grid-template-columns: 56px minmax(0, 1fr);
+    padding-inline: 16px;
+  }
+
+  .side {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+  }
+}

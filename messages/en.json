@@ -1,4 +1,70 @@
 {
   "app": { "name": "easyrdv", "tagline": "Online appointments for doctors, with WhatsApp reminders." },
-  "language": { "label": "Language", "fr": "Français", "ar": "العربية", "en": "English" }
+  "language": { "label": "Language", "fr": "Français", "ar": "العربية", "en": "English" },
+  "nav": { "main": "Dashboard", "today": "Today", "appointments": "Appointments", "patients": "Patients" },
+  "status": {
+    "pending": "Pending",
+    "confirmed": "Confirmed",
+    "checked_in": "Checked in",
+    "completed": "Completed",
+    "cancelled_by_patient": "Cancelled by patient",
+    "cancelled_by_clinic": "Cancelled by clinic",
+    "no_show": "No-show",
+    "rescheduled": "Rescheduled"
+  },
+  "source": {
+    "public_link": "Booking link",
+    "qr_code": "QR code",
+    "widget": "Website widget",
+    "staff": "Staff",
+    "walk_in": "Walk-in"
+  },
+  "table": {
+    "clearSearch": "Clear search",
+    "sortBy": "Sort by {label}{direction, select, asc {, currently ascending} desc {, currently descending} other {}}"
+  },
+  "today": {
+    "title": "Today",
+    "demo": {
+      "title": "You are looking at sample data",
+      "body": "These patients and appointments are examples. Changes you make here are not saved until sign-in and the database are connected."
+    },
+    "counters": {
+      "label": "Today in numbers",
+      "booked": "Booked",
+      "bookedContext": "Appointments today, cancellations excluded",
+      "confirmed": "Confirmed",
+      "confirmedContext": "Still to arrive",
+      "waiting": "Waiting",
+      "waitingContext": "Checked in, in the waiting room",
+      "done": "Done",
+      "doneContext": "Visits completed",
+      "free": "Free slots",
+      "freeContext": "Still open for booking today"
+    },
+    "schedule": "Schedule",
+    "next": { "title": "Next patient", "firstVisit": "First visit", "none": "No one is waiting and no visit is left today." },
+    "actions": { "checkIn": "Check in", "complete": "Complete", "noShow": "No-show", "call": "Call" }
+  },
+  "appointments": {
+    "title": "Appointments",
+    "search": "Search by patient name or phone",
+    "empty": "No appointment matches this search.",
+    "columns": { "when": "Date and time", "patient": "Patient", "service": "Service", "status": "Status", "source": "Source" }
+  },
+  "patients": {
+    "title": "Patients",
+    "search": "Search by name or phone",
+    "empty": "No patient matches this search.",
+    "never": "No visit yet",
+    "consent": { "yes": "Agreed", "no": "Not agreed" },
+    "columns": {
+      "name": "Name",
+      "phone": "Phone",
+      "visits": "Visits",
+      "noShows": "No-shows",
+      "whatsapp": "WhatsApp messages",
+      "lastVisit": "Last visit"
+    }
+  }
 }

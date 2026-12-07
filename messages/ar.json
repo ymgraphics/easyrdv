@@ -1,4 +1,70 @@
 {
   "app": { "name": "easyrdv", "tagline": "حجز المواعيد عبر الإنترنت للأطباء، مع تذكيرات واتساب." },
-  "language": { "label": "اللغة", "fr": "Français", "ar": "العربية", "en": "English" }
+  "language": { "label": "اللغة", "fr": "Français", "ar": "العربية", "en": "English" },
+  "nav": { "main": "لوحة التحكم", "today": "اليوم", "appointments": "المواعيد", "patients": "المرضى" },
+  "status": {
+    "pending": "في الانتظار",
+    "confirmed": "مؤكد",
+    "checked_in": "حضر",
+    "completed": "انتهى",
+    "cancelled_by_patient": "ألغاه المريض",
+    "cancelled_by_clinic": "ألغته العيادة",
+    "no_show": "لم يحضر",
+    "rescheduled": "أُعيدت جدولته"
+  },
+  "source": {
+    "public_link": "رابط الحجز",
+    "qr_code": "رمز QR",
+    "widget": "نافذة الموقع",
+    "staff": "الطاقم",
+    "walk_in": "بدون موعد"
+  },
+  "table": {
+    "clearSearch": "مسح البحث",
+    "sortBy": "ترتيب حسب {label}{direction, select, asc {، تصاعدي حاليا} desc {، تنازلي حاليا} other {}}"
+  },
+  "today": {
+    "title": "اليوم",
+    "demo": {
+      "title": "أنت تشاهد بيانات تجريبية",
+      "body": "هؤلاء المرضى وهذه المواعيد أمثلة. لن تُحفظ تغييراتك حتى يتم ربط تسجيل الدخول وقاعدة البيانات."
+    },
+    "counters": {
+      "label": "اليوم بالأرقام",
+      "booked": "محجوزة",
+      "bookedContext": "مواعيد اليوم دون الملغاة",
+      "confirmed": "مؤكدة",
+      "confirmedContext": "لم يحضروا بعد",
+      "waiting": "في قاعة الانتظار",
+      "waitingContext": "مرضى حضروا",
+      "done": "منتهية",
+      "doneContext": "استشارات انتهت",
+      "free": "أوقات شاغرة",
+      "freeContext": "ما زالت متاحة للحجز اليوم"
+    },
+    "schedule": "الجدول",
+    "next": { "title": "المريض التالي", "firstVisit": "أول زيارة", "none": "لا أحد ينتظر ولم تبق أي استشارة اليوم." },
+    "actions": { "checkIn": "تسجيل الحضور", "complete": "إنهاء", "noShow": "لم يحضر", "call": "اتصال" }
+  },
+  "appointments": {
+    "title": "المواعيد",
+    "search": "ابحث باسم المريض أو هاتفه",
+    "empty": "لا يوجد موعد يطابق هذا البحث.",
+    "columns": { "when": "التاريخ والوقت", "patient": "المريض", "service": "الخدمة", "status": "الحالة", "source": "المصدر" }
+  },
+  "patients": {
+    "title": "المرضى",
+    "search": "ابحث بالاسم أو الهاتف",
+    "empty": "لا يوجد مريض يطابق هذا البحث.",
+    "never": "لا زيارة بعد",
+    "consent": { "yes": "موافق", "no": "غير موافق" },
+    "columns": {
+      "name": "الاسم",
+      "phone": "الهاتف",
+      "visits": "الزيارات",
+      "noShows": "الغيابات",
+      "whatsapp": "رسائل واتساب",
+      "lastVisit": "آخر زيارة"
+    }
+  }
 }
