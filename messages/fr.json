@@ -1,0 +1,4 @@
+{
+  "app": { "name": "easyrdv", "tagline": "Prise de rendez-vous en ligne pour médecins, avec rappels WhatsApp." },
+  "language": { "label": "Langue", "fr": "Français", "ar": "العربية", "en": "English" }
+}

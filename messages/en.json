@@ -1,0 +1,4 @@
+{
+  "app": { "name": "easyrdv", "tagline": "Online appointments for doctors, with WhatsApp reminders." },
+  "language": { "label": "Language", "fr": "Français", "ar": "العربية", "en": "English" }
+}

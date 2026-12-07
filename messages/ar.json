@@ -1,0 +1,4 @@
+{
+  "app": { "name": "easyrdv", "tagline": "حجز المواعيد عبر الإنترنت للأطباء، مع تذكيرات واتساب." },
+  "language": { "label": "اللغة", "fr": "Français", "ar": "العربية", "en": "English" }
+}
