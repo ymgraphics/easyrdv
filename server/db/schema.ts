@@ -1,13 +1,12 @@
-// Proposed schema for review. No migration has been generated from it yet.
-//
-// Better Auth generates its own tables (user, session, account, verification, twoFactor,
-// organization, member, invitation). A clinic IS a Better Auth organization: clinic.id equals
-// organization.id, and member.role holds owner | practitioner | staff.
-// Foreign keys to those tables are added when they are generated.
+// Application tables. Better Auth's own tables (user, session, account, verification,
+// organization, member, invitation, rate_limit) are generated into ./auth-schema.ts.
+// A clinic IS a Better Auth organization: clinic.id equals organization.id, and member.role
+// holds owner | practitioner | staff.
 //
 // Conventions: ids are random UUID strings; every timestamp is UTC milliseconds;
 // every clinic-owned table carries clinic_id and is only reached through the scoped data layer.
 import { sql } from "drizzle-orm";
+import { organization, user } from "./auth-schema";
 import { index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 const id = () => text().primaryKey().$defaultFn(() => crypto.randomUUID());
@@ -16,7 +15,9 @@ const createdAt = () => ts().notNull().default(sql`(unixepoch() * 1000)`);
 const clinicId = () => text().notNull().references(() => clinic.id, { onDelete: "cascade" });
 const json = <T>() => text({ mode: "json" }).$type<T>();
 
-export const LOCALES = ["fr", "ar", "en"] as const;
+export * from "./auth-schema";
+
+export const LOCALES =["fr", "ar", "en"] as const;
 type Locale = (typeof LOCALES)[number];
 type PerLocale = Partial<Record<Locale, string>>;
 
@@ -41,7 +42,7 @@ export type BookingRules = {
 };
 
 export const clinic = sqliteTable("clinic", {
-  id: text().primaryKey(), // = Better Auth organization.id
+  id: text().primaryKey().references(() => organization.id, { onDelete: "cascade" }),
   name: text().notNull(),
   slug: text().notNull().unique(),
   timezone: text().notNull().default("Africa/Casablanca"), // IANA
@@ -65,7 +66,7 @@ export const clinic = sqliteTable("clinic", {
 export const practitioner = sqliteTable("practitioner", {
   id: id(),
   clinicId: clinicId(),
-  userId: text(), // optional link to a Better Auth user
+  userId: text().references(() => user.id, { onDelete: "set null" }), // optional login for this practitioner
   displayName: text().notNull(),
   title: text(),
   specialty: text(),

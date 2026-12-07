@@ -1,6 +1,7 @@
 "use client";
 
-import { CalendarDays, ListChecks, Users } from "lucide-react";
+import { CalendarDays, ListChecks, LogOut, Users } from "lucide-react";
+import { signOut } from "@/server/auth/actions";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -34,13 +35,21 @@ export function Sidebar({ clinicName }: { clinicName: string }) {
           ))}
         </ul>
       </nav>
-      <nav aria-label={t("language.label")} className={styles.langs}>
-        {routing.locales.map((l) => (
-          <Link key={l} href={pathname} locale={l} lang={l} className={styles.lang} aria-current={l === locale ? "true" : undefined}>
-            {t(`language.${l}`)}
-          </Link>
-        ))}
-      </nav>
+      <div className={styles.footer}>
+        <form action={signOut}>
+          <button type="submit" className={styles.link}>
+            <LogOut size={18} aria-hidden="true" />
+            {t("nav.signOut")}
+          </button>
+        </form>
+        <nav aria-label={t("language.label")} className={styles.langs}>
+          {routing.locales.map((l) => (
+            <Link key={l} href={pathname} locale={l} lang={l} className={styles.lang} aria-current={l === locale ? "true" : undefined}>
+              {t(`language.${l}`)}
+            </Link>
+          ))}
+        </nav>
+      </div>
     </aside>
   );
 }

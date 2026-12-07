@@ -1,7 +1,43 @@
 {
   "app": { "name": "easyrdv", "tagline": "Online appointments for doctors, with WhatsApp reminders." },
   "language": { "label": "Language", "fr": "Français", "ar": "العربية", "en": "English" },
-  "nav": { "main": "Dashboard", "today": "Today", "appointments": "Appointments", "patients": "Patients" },
+  "nav": { "main": "Dashboard", "today": "Today", "appointments": "Appointments", "patients": "Patients", "signOut": "Sign out" },
+  "auth": {
+    "signUp": {
+      "title": "Create your account",
+      "lead": "Set up your clinic's booking page in a few minutes.",
+      "fields": { "name": "Full name", "email": "Email", "password": "Password" },
+      "hints": { "password": "At least 10 characters." },
+      "submit": "Create account",
+      "alternative": "Already have an account?"
+    },
+    "signIn": {
+      "title": "Sign in",
+      "lead": "Open your clinic's dashboard.",
+      "fields": { "email": "Email", "password": "Password" },
+      "submit": "Sign in",
+      "alternative": "New to easyrdv?"
+    },
+    "newClinic": {
+      "title": "Name your clinic",
+      "lead": "Patients will see this name on your booking page.",
+      "fields": { "name": "Clinic name", "slug": "Booking link" },
+      "hints": { "slug": "Lowercase letters, numbers and hyphens, for example dr-amina." },
+      "submit": "Create clinic"
+    },
+    "notices": {
+      "checkEmail": { "title": "Check your email", "body": "We sent you a link. Open it to confirm your address, then sign in." }
+    },
+    "errors": {
+      "invalidSignUp": "Enter your name, a valid email and a password of at least 10 characters.",
+      "signUpFailed": "We could not create this account. Check the email address and try again.",
+      "invalidCredentials": "The email or password is wrong. Check both and try again.",
+      "verifyFirst": "Confirm your email first. Open the link we sent you, then sign in.",
+      "invalidClinic": "Enter a clinic name and a link of 3 to 40 lowercase letters, numbers or hyphens.",
+      "slugTaken": "This booking link is already used. Choose another one.",
+      "clinicFailed": "We could not create the clinic. Try again."
+    }
+  },
   "status": {
     "pending": "Pending",
     "confirmed": "Confirmed",
@@ -25,9 +61,10 @@
   },
   "today": {
     "title": "Today",
-    "demo": {
-      "title": "You are looking at sample data",
-      "body": "These patients and appointments are examples. Changes you make here are not saved until sign-in and the database are connected."
+    "empty": {
+      "title": "No appointments today",
+      "body": "Appointments booked for today will appear here.",
+      "addSamples": "Add sample appointments"
     },
     "counters": {
       "label": "Today in numbers",
@@ -38,9 +75,7 @@
       "waiting": "Waiting",
       "waitingContext": "Checked in, in the waiting room",
       "done": "Done",
-      "doneContext": "Visits completed",
-      "free": "Free slots",
-      "freeContext": "Still open for booking today"
+      "doneContext": "Visits completed"
     },
     "schedule": "Schedule",
     "next": { "title": "Next patient", "firstVisit": "First visit", "none": "No one is waiting and no visit is left today." },

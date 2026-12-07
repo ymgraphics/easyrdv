@@ -17,3 +17,9 @@ Choices made where the build prompt was ambiguous or was changed. Newest last.
 14. **Fonts:** Hanken Grotesk for Latin script and IBM Plex Sans Arabic for Arabic, both self-hosted through Fontsource packages.
 15. **Dashboard screens were built before sign-in and the database** (owner's request) and read from `lib/demo-data.ts` until those are connected.
 11. **The default language has no URL prefix**, so a clinic link stays `/dr-amina`. Arabic and English use `/ar/…` and `/en/…`.
+16. **Passwords use Better Auth's default hash (scrypt), not Argon2id.** Argon2 needs a native or WASM module that is costly on Workers; scrypt is memory-hard and built in. Revisit if a Workers-friendly Argon2id becomes standard.
+17. **Emails are printed to the server log for now** (`server/email.ts`). Sending through Cloudflare Email Service is required before the first deploy; until then nobody can verify an account in production.
+18. **Local database id is a placeholder** (`00000000-0000-4000-8000-000000000001`), because `cf d1 migrations apply` only accepts an id. A deploy sets `D1_DATABASE_ID`.
+19. **`APP_URL` is read by `cloudflare.config.ts`**, not `.dev.vars`, because it is not a secret. It builds the links inside emails.
+20. **Not built yet in the sign-in step:** two-factor sign-in, staff invitations (the server side exists, the screens do not), password reset, and audit-log writes.
+21. **"Add sample appointments" exists only in development builds** and only on an empty Today screen. It replaces the earlier demo data file.

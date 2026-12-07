@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import { Badge, type BadgeTone } from "@/components/arc/badge/badge";
-import type { AppointmentStatus } from "@/lib/demo-data";
+import type { AppointmentStatus } from "@/lib/views";
 
 const TONES: Record<AppointmentStatus, BadgeTone> = {
   pending: "warning",

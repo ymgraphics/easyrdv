@@ -13,6 +13,13 @@ export default defineConfig({
     },
     env: {
       ASSETS: bindings.assets(),
+      BETTER_AUTH_SECRET: bindings.secret(),
+      ENCRYPTION_KEY: bindings.secret(),
+      // Public address of the app, used in the links inside emails.
+      APP_URL: bindings.text(process.env.APP_URL ?? "http://localhost:5173"),
+      // Locally the placeholder id names the simulated database. For a deploy, set
+      // D1_DATABASE_ID to the id printed by `cf d1 create`.
+      DB: bindings.d1({ name: "easyrdv", id: process.env.D1_DATABASE_ID ?? "00000000-0000-4000-8000-000000000001" }),
     },
   }),
 });

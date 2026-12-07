@@ -1,7 +1,43 @@
 {
   "app": { "name": "easyrdv", "tagline": "Prise de rendez-vous en ligne pour médecins, avec rappels WhatsApp." },
   "language": { "label": "Langue", "fr": "Français", "ar": "العربية", "en": "English" },
-  "nav": { "main": "Tableau de bord", "today": "Aujourd'hui", "appointments": "Rendez-vous", "patients": "Patients" },
+  "nav": { "main": "Tableau de bord", "today": "Aujourd'hui", "appointments": "Rendez-vous", "patients": "Patients", "signOut": "Se déconnecter" },
+  "auth": {
+    "signUp": {
+      "title": "Créer votre compte",
+      "lead": "Mettez en place la page de réservation de votre cabinet en quelques minutes.",
+      "fields": { "name": "Nom complet", "email": "E-mail", "password": "Mot de passe" },
+      "hints": { "password": "Au moins 10 caractères." },
+      "submit": "Créer le compte",
+      "alternative": "Vous avez déjà un compte ?"
+    },
+    "signIn": {
+      "title": "Se connecter",
+      "lead": "Ouvrez le tableau de bord de votre cabinet.",
+      "fields": { "email": "E-mail", "password": "Mot de passe" },
+      "submit": "Se connecter",
+      "alternative": "Nouveau sur easyrdv ?"
+    },
+    "newClinic": {
+      "title": "Nommez votre cabinet",
+      "lead": "Les patients verront ce nom sur votre page de réservation.",
+      "fields": { "name": "Nom du cabinet", "slug": "Lien de réservation" },
+      "hints": { "slug": "Lettres minuscules, chiffres et tirets, par exemple dr-amina." },
+      "submit": "Créer le cabinet"
+    },
+    "notices": {
+      "checkEmail": { "title": "Consultez votre boîte mail", "body": "Nous vous avons envoyé un lien. Ouvrez-le pour confirmer votre adresse, puis connectez-vous." }
+    },
+    "errors": {
+      "invalidSignUp": "Saisissez votre nom, un e-mail valide et un mot de passe d'au moins 10 caractères.",
+      "signUpFailed": "Impossible de créer ce compte. Vérifiez l'adresse e-mail et réessayez.",
+      "invalidCredentials": "L'e-mail ou le mot de passe est incorrect. Vérifiez les deux et réessayez.",
+      "verifyFirst": "Confirmez d'abord votre e-mail. Ouvrez le lien que nous vous avons envoyé, puis connectez-vous.",
+      "invalidClinic": "Saisissez un nom de cabinet et un lien de 3 à 40 lettres minuscules, chiffres ou tirets.",
+      "slugTaken": "Ce lien de réservation est déjà utilisé. Choisissez-en un autre.",
+      "clinicFailed": "Impossible de créer le cabinet. Réessayez."
+    }
+  },
   "status": {
     "pending": "En attente",
     "confirmed": "Confirmé",
@@ -25,9 +61,10 @@
   },
   "today": {
     "title": "Aujourd'hui",
-    "demo": {
-      "title": "Vous consultez des données d'exemple",
-      "body": "Ces patients et ces rendez-vous sont des exemples. Vos modifications ne sont pas enregistrées tant que la connexion et la base de données ne sont pas branchées."
+    "empty": {
+      "title": "Aucun rendez-vous aujourd'hui",
+      "body": "Les rendez-vous pris pour aujourd'hui apparaîtront ici.",
+      "addSamples": "Ajouter des rendez-vous d'exemple"
     },
     "counters": {
       "label": "La journée en chiffres",
@@ -38,9 +75,7 @@
       "waiting": "En salle d'attente",
       "waitingContext": "Patients arrivés",
       "done": "Terminés",
-      "doneContext": "Consultations terminées",
-      "free": "Créneaux libres",
-      "freeContext": "Encore réservables aujourd'hui"
+      "doneContext": "Consultations terminées"
     },
     "schedule": "Planning",
     "next": { "title": "Prochain patient", "firstVisit": "Première visite", "none": "Personne n'attend et il ne reste aucune consultation aujourd'hui." },

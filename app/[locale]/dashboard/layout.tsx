@@ -1,17 +1,24 @@
+import { NextIntlClientProvider } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { Sidebar } from "@/components/dashboard/sidebar";
 import styles from "@/components/dashboard/shell.module.css";
-import { DEMO_CLINIC } from "@/lib/demo-data";
+import { requireClinic } from "@/server/auth/session";
+
+export const dynamic = "force-dynamic";
 
 type Props = { children: React.ReactNode; params: Promise<{ locale: string }> };
 
 export default async function DashboardLayout({ children, params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const { clinic } = await requireClinic(locale);
   return (
-    <div className={styles.shell}>
-      <Sidebar clinicName={DEMO_CLINIC.name} />
-      <main className={styles.main}>{children}</main>
-    </div>
+    // Dates and times across the dashboard are shown in the clinic's own timezone.
+    <NextIntlClientProvider timeZone={clinic.timezone}>
+      <div className={styles.shell}>
+        <Sidebar clinicName={clinic.name} />
+        <main className={styles.main}>{children}</main>
+      </div>
+    </NextIntlClientProvider>
   );
 }

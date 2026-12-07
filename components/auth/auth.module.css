@@ -1,0 +1,63 @@
+.page {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 24px 16px;
+  box-sizing: border-box;
+  background: var(--surface-muted);
+}
+
+.card {
+  display: grid;
+  gap: 24px;
+  width: 100%;
+  max-width: 400px;
+  padding: 32px clamp(20px, 6vw, 32px);
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface);
+  background: var(--surface);
+}
+
+.head {
+  display: grid;
+  gap: 6px;
+}
+
+.brand {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.title {
+  font-size: var(--text-2xl);
+}
+
+.lead {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+.form button {
+  width: 100%;
+}
+
+.foot {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.foot a {
+  display: inline-block;
+  padding-block: 12px;
+  color: var(--foreground);
+  font-weight: 500;
+}

@@ -4,13 +4,13 @@ import { useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { SearchField } from "@/components/arc/search-field/search-field";
 import { SortableDataTable, type DataColumn } from "@/components/arc/sortable-data-table/sortable-data-table";
-import type { AppointmentStatus, DemoAppointment } from "@/lib/demo-data";
+import type { AppointmentStatus, AppointmentView } from "@/lib/views";
 import { StatusBadge } from "./status";
 import styles from "./list.module.css";
 
-type Row = DemoAppointment & Record<string, unknown>;
+type Row = AppointmentView & Record<string, unknown>;
 
-export function AppointmentsTable({ appointments }: { appointments: DemoAppointment[] }) {
+export function AppointmentsTable({ appointments }: { appointments: AppointmentView[] }) {
   const t = useTranslations();
   const format = useFormatter();
   const [query, setQuery] = useState("");

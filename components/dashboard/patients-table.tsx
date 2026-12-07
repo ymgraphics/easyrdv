@@ -6,12 +6,12 @@ import { Avatar } from "@/components/arc/avatar/avatar";
 import { Badge } from "@/components/arc/badge/badge";
 import { SearchField } from "@/components/arc/search-field/search-field";
 import { SortableDataTable, type DataColumn } from "@/components/arc/sortable-data-table/sortable-data-table";
-import type { DemoPatient } from "@/lib/demo-data";
+import type { PatientView } from "@/lib/views";
 import styles from "./list.module.css";
 
-type Row = DemoPatient & Record<string, unknown>;
+type Row = PatientView & Record<string, unknown>;
 
-export function PatientsTable({ patients }: { patients: DemoPatient[] }) {
+export function PatientsTable({ patients }: { patients: PatientView[] }) {
   const t = useTranslations();
   const format = useFormatter();
   const [query, setQuery] = useState("");
