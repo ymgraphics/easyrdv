@@ -1,0 +1,249 @@
+/* Mobile first: one column, 44px touch targets, no JavaScript needed to choose a time. */
+.page {
+  min-height: 100dvh;
+  padding: 16px 16px 48px;
+  box-sizing: border-box;
+  background: var(--surface-muted);
+}
+
+.column {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  max-width: 520px;
+  margin-inline: auto;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.brand {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.langs {
+  display: flex;
+}
+
+.lang {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 8px;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+
+.lang[aria-current="true"] {
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+.card {
+  display: grid;
+  gap: 20px;
+  padding: 24px clamp(16px, 5vw, 28px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface);
+  background: var(--surface);
+}
+
+.title {
+  font-size: var(--text-xl);
+}
+
+.step {
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+
+.muted {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A whole row is the link. */
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  color: var(--foreground);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.option:hover,
+.chip:hover {
+  border-color: var(--border-strong);
+}
+
+.option small {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+.summary {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: var(--radius-control);
+  background: var(--surface-muted);
+}
+
+.summary div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.summary dt {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.summary dd {
+  margin: 0;
+  font-weight: 500;
+  text-align: end;
+}
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.times {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  text-decoration: none;
+}
+
+.chip small {
+  display: block;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 400;
+}
+
+.chip[aria-current="true"] {
+  border-color: var(--foreground);
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.chip[aria-current="true"] small {
+  color: inherit;
+}
+
+/* A day with no free time: shown so the week reads in order, but not a link. */
+.closed {
+  border-style: dashed;
+  color: var(--text-muted);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.danger {
+  color: var(--danger);
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+.form button {
+  width: 100%;
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 44px;
+  font-size: var(--text-sm);
+}
+
+.check input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--foreground);
+}
+
+/* Honeypot: off screen for people and assistive tech, still in the form for scripts. */
+.trap {
+  position: absolute;
+  inset-inline-start: -9999px;
+}
+
+.url {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: var(--radius-control);
+  background: var(--surface-muted);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}

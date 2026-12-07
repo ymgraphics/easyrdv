@@ -38,6 +38,48 @@
       "clinicFailed": "We could not create the clinic. Try again."
     }
   },
+  "booking": {
+    "title": "Book an appointment",
+    "unavailable": "Online booking is not open yet for this clinic. Call the clinic to book.",
+    "steps": { "service": "Choose a service", "day": "Choose a day", "time": "Free times on {date}", "details": "Your details" },
+    "duration": "{minutes} min",
+    "summary": { "service": "Service", "with": "With", "when": "When" },
+    "changeService": "Change service",
+    "changeTime": "Change time",
+    "dayFull": "No free time",
+    "earlier": "Earlier dates",
+    "later": "Later dates",
+    "noSlots": "No free time on these dates. Try later dates.",
+    "timezone": "Times are shown in the clinic's time zone: {zone}.",
+    "fields": { "name": "Full name", "phone": "Mobile number", "firstVisit": "This is my first visit to this clinic" },
+    "hints": { "phone": "For example 0612 345 678, or +33 6 12 34 56 78 from abroad." },
+    "consent": {
+      "privacy": "I agree that the clinic uses my name and phone number to manage this appointment.",
+      "whatsapp": "Send my confirmation and reminders on WhatsApp"
+    },
+    "submit": "Confirm appointment",
+    "errors": {
+      "invalid": "Enter your full name and tick the first agreement box.",
+      "invalidPhone": "This phone number is not valid. Check it, or add the country code, for example +212.",
+      "slotTaken": "This time was just taken. Go back and choose another time.",
+      "tooMany": "You already have the maximum number of upcoming appointments. Cancel one, or call the clinic.",
+      "blocked": "Online booking is not available for this number. Call the clinic to book.",
+      "failed": "We could not book this appointment. Try again."
+    },
+    "manage": {
+      "title": "Your appointment",
+      "confirmed": { "title": "Your appointment is booked", "body": "The clinic is expecting you. You do not need to do anything else." },
+      "pending": { "title": "Request sent", "body": "The clinic still has to confirm this appointment." },
+      "cancelled": { "title": "This appointment is cancelled", "body": "The time has been released for other patients." },
+      "keepLink": "Save this page's address. It is the only way to cancel online.",
+      "cancel": "Cancel this appointment",
+      "cancelQuestion": "Cancel this appointment? The time will be offered to other patients.",
+      "cancelYes": "Yes, cancel it",
+      "cancelNo": "No, keep it",
+      "tooLate": "It is too late to cancel online (less than {hours, plural, one {# hour} other {# hours}} before). Call the clinic.",
+      "bookAgain": "Book a new appointment"
+    }
+  },
   "status": {
     "pending": "Pending",
     "confirmed": "Confirmed",

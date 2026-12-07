@@ -12,6 +12,7 @@
     "better-auth": "^1.7.30",
     "date-fns": "^4.4.0",
     "drizzle-orm": "^0.45.4",
+    "libphonenumber-js": "^1.13.18",
     "lucide-react": "^1.88.0",
     "motion": "^15.0.1",
     "next-intl": "^4.16.4",

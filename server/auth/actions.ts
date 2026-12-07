@@ -6,7 +6,7 @@ import { getLocale } from "next-intl/server";
 import { z } from "zod";
 import { redirect } from "@/i18n/navigation";
 import { db } from "../db/client";
-import { clinic, organization, practitioner, type BookingRules, LOCALES } from "../db/schema";
+import { clinic, organization, practitioner, service, weeklyHours, type BookingRules, LOCALES } from "../db/schema";
 import { auth } from "./index";
 import { getSession } from "./session";
 
@@ -88,8 +88,11 @@ export async function createClinic(_: FormState, form: FormData): Promise<FormSt
   }
   if (!org) return { error: "clinicFailed" };
 
+  const practitionerId = crypto.randomUUID();
   try {
-    // One atomic batch: a clinic never exists without its first practitioner.
+    // One atomic batch: a clinic never exists without its first practitioner, and its booking
+    // page works at once with one service and ordinary hours (Monday to Friday, 9:00 to 12:30
+    // and 14:30 to 18:00). Both are meant to be edited on the Services and Availability screens.
     await db.batch([
       db.insert(clinic).values({
         id: org.id,
@@ -100,7 +103,14 @@ export async function createClinic(_: FormState, form: FormData): Promise<FormSt
         bookingRules: DEFAULT_RULES,
       }),
       // A doctor working alone is the owner and the only practitioner, with no extra setup.
-      db.insert(practitioner).values({ clinicId: org.id, userId: session.user.id, displayName: session.user.name }),
+      db.insert(practitioner).values({ id: practitionerId, clinicId: org.id, userId: session.user.id, displayName: session.user.name }),
+      db.insert(service).values({ clinicId: org.id, name: { fr: "Consultation", ar: "استشارة", en: "Consultation" }, durationMinutes: 30 }),
+      db.insert(weeklyHours).values(
+        [1, 2, 3, 4, 5].flatMap((weekday) => [
+          { clinicId: org.id, practitionerId, weekday, startMinute: 9 * 60, endMinute: 12 * 60 + 30 },
+          { clinicId: org.id, practitionerId, weekday, startMinute: 14 * 60 + 30, endMinute: 18 * 60 },
+        ]),
+      ),
     ]);
   } catch {
     await db.delete(organization).where(eq(organization.id, org.id));

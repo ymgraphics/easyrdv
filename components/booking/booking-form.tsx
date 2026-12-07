@@ -1,0 +1,45 @@
+"use client";
+
+import { useActionState } from "react";
+import { useTranslations } from "next-intl";
+import { Alert } from "@/components/arc/alert/alert";
+import { Button } from "@/components/arc/button/button";
+import { Input } from "@/components/arc/input/input";
+import { bookAppointment } from "@/server/booking/actions";
+import styles from "./booking.module.css";
+
+export function BookingForm({ slug, serviceId, startAt }: { slug: string; serviceId: string; startAt: number }) {
+  const t = useTranslations("booking");
+  const [state, submit, pending] = useActionState(bookAppointment, undefined);
+  return (
+    <form action={submit} className={styles.form}>
+      <input type="hidden" name="slug" value={slug} />
+      <input type="hidden" name="serviceId" value={serviceId} />
+      <input type="hidden" name="startAt" value={startAt} />
+      {state?.error ? <Alert tone="danger" title={t(`errors.${state.error}`)} /> : null}
+      <Input name="name" defaultValue={state?.values.name} autoComplete="name" required minLength={2} maxLength={80} label={t("fields.name")} />
+      <Input name="phone" defaultValue={state?.values.phone} type="tel" inputMode="tel" autoComplete="tel" dir="ltr" required maxLength={24} label={t("fields.phone")} description={t("hints.phone")} />
+      <label className={styles.check}>
+        <input type="checkbox" name="firstVisit" defaultChecked={!!state?.values.firstVisit} />
+        {t("fields.firstVisit")}
+      </label>
+      <label className={styles.check}>
+        <input type="checkbox" name="privacy" required defaultChecked={!!state?.values.privacy} />
+        {t("consent.privacy")}
+      </label>
+      <label className={styles.check}>
+        <input type="checkbox" name="whatsapp" defaultChecked={!!state?.values.whatsapp} />
+        {t("consent.whatsapp")}
+      </label>
+      <div className={styles.trap} aria-hidden="true">
+        <label>
+          Website
+          <input type="text" name="website" tabIndex={-1} autoComplete="off" />
+        </label>
+      </div>
+      <Button type="submit" loading={pending}>
+        {t("submit")}
+      </Button>
+    </form>
+  );
+}

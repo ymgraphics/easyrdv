@@ -23,3 +23,8 @@ Choices made where the build prompt was ambiguous or was changed. Newest last.
 19. **`APP_URL` is read by `cloudflare.config.ts`**, not `.dev.vars`, because it is not a secret. It builds the links inside emails.
 20. **Not built yet in the sign-in step:** two-factor sign-in, staff invitations (the server side exists, the screens do not), password reset, and audit-log writes.
 21. **"Add sample appointments" exists only in development builds** and only on an empty Today screen. It replaces the earlier demo data file.
+22. **A new clinic starts with one service and ordinary hours** (Consultation, 30 minutes; Monday to Friday, 9:00 to 12:30 and 14:30 to 18:00), so its booking page works before the Services and Availability screens exist.
+23. **The booking page chooses service, day and time with plain links** (`/dr-amina?service=…&day=…&time=…`). It needs no JavaScript until the details form, which keeps the page light on phones.
+24. **The confirmation page is the manage link.** After booking, the patient lands on `/dr-amina/manage/<token>`. Only the SHA-256 of the token is stored, and the link stops working when the visit ends.
+25. **Phone numbers without a country code are read as Moroccan** (libphonenumber). A country picker waits for the first clinic outside Morocco.
+26. **Left out of the first booking page:** the 5-minute slot hold (the database still refuses a double booking, and the patient is told the time was just taken), rate limiting by IP address, Turnstile, reschedule from the manage link, the calendar file, the landing section (address, map, opening hours), email and reason fields, choosing between several practitioners, the "maximum per day" rule, and funnel events.

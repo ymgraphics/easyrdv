@@ -75,6 +75,72 @@ describe("patient list", () => {
   });
 });
 
+describe("public booking", () => {
+  it("opens a manage link only inside its own clinic, and frees the time on cancel", async () => {
+    const id = await a.scoped.appointments.book({
+      practitionerId: a.practitionerId,
+      serviceId: a.serviceId,
+      patientId: a.patientId,
+      startAt: new Date(Date.now() - (Date.now() % 1_800_000) + 86_400_000),
+      status: "confirmed",
+      source: "public_link",
+      manageTokenHash: "hash-a",
+      actor: { type: "patient" },
+    });
+    expect((await a.scoped.appointments.byManageToken("hash-a"))?.id).toBe(id);
+    expect(await b.scoped.appointments.byManageToken("hash-a")).toBeUndefined();
+    expect(await a.scoped.appointments.byManageToken("other")).toBeUndefined();
+
+    const range = [new Date(), new Date(Date.now() + 2 * 86_400_000)] as const;
+    expect((await a.scoped.availability(a.practitionerId, ...range)).busy.size).toBe(6);
+    await a.scoped.appointments.setStatus(id, "cancelled_by_patient", { type: "patient" });
+    expect((await a.scoped.availability(a.practitionerId, ...range)).busy.size).toBe(0);
+  });
+
+  it("does not open a manage link once the visit is over", async () => {
+    const past = await a.scoped.appointments.book({
+      practitionerId: a.practitionerId,
+      serviceId: a.serviceId,
+      patientId: a.patientId,
+      startAt: new Date("2020-01-01T09:00:00Z"),
+      status: "confirmed",
+      source: "public_link",
+      manageTokenHash: "old",
+      actor: { type: "patient" },
+    });
+    expect(past).toBeTruthy();
+    expect(await a.scoped.appointments.byManageToken("old")).toBeUndefined();
+  });
+
+  it("finds a returning patient by phone and keeps clinics apart", async () => {
+    const first = await a.scoped.patients.byPhone({ fullName: "Sara", phone: "+212600000099", locale: "fr" });
+    const again = await a.scoped.patients.byPhone({ fullName: "Someone Else", phone: "+212600000099", locale: "ar" });
+    const other = await b.scoped.patients.byPhone({ fullName: "Sara", phone: "+212600000099", locale: "fr" });
+    expect(again.id).toBe(first.id);
+    expect(other.id).not.toBe(first.id);
+    expect((await a.scoped.patients.list()).map((p) => p.name)).toContain("Sara");
+
+    await b.scoped.patients.recordConsent(first.id, true, "wording");
+    expect((await a.scoped.patients.list()).find((p) => p.id === first.id)?.whatsappConsent).toBeNull();
+    await a.scoped.patients.recordConsent(first.id, true, "wording");
+    expect((await a.scoped.patients.list()).find((p) => p.id === first.id)?.whatsappConsent).toBe(1);
+  });
+
+  it("counts only upcoming active visits for the per-patient limit", async () => {
+    // Relative to today, so the test does not expire.
+    const tomorrow = Date.now() - (Date.now() % 3_600_000) + 86_400_000;
+    const visit = (startAt: number) =>
+      a.scoped.appointments.book({ practitionerId: a.practitionerId, serviceId: a.serviceId, patientId: a.patientId, startAt: new Date(startAt), status: "confirmed", source: "staff", actor: { type: "system" } });
+    const id = await visit(tomorrow);
+    await visit(tomorrow + 3_600_000);
+    await visit(tomorrow - 7 * 86_400_000); // last week: no longer upcoming
+    expect(await a.scoped.patients.activeCount(a.patientId)).toBe(2);
+    await a.scoped.appointments.setStatus(id, "cancelled_by_patient", { type: "patient" });
+    expect(await a.scoped.patients.activeCount(a.patientId)).toBe(1);
+    expect(await b.scoped.patients.activeCount(a.patientId)).toBe(0);
+  });
+});
+
 describe("tenant isolation", () => {
   it("does not let a clinic read another clinic's patients or appointments", async () => {
     await book(b, "09:00");

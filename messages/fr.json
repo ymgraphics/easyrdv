@@ -38,6 +38,48 @@
       "clinicFailed": "Impossible de créer le cabinet. Réessayez."
     }
   },
+  "booking": {
+    "title": "Prendre rendez-vous",
+    "unavailable": "La prise de rendez-vous en ligne n'est pas encore ouverte pour ce cabinet. Appelez le cabinet pour réserver.",
+    "steps": { "service": "Choisissez une prestation", "day": "Choisissez un jour", "time": "Horaires libres le {date}", "details": "Vos coordonnées" },
+    "duration": "{minutes} min",
+    "summary": { "service": "Prestation", "with": "Avec", "when": "Quand" },
+    "changeService": "Changer de prestation",
+    "changeTime": "Changer d'horaire",
+    "dayFull": "Aucun horaire libre",
+    "earlier": "Dates précédentes",
+    "later": "Dates suivantes",
+    "noSlots": "Aucun horaire libre à ces dates. Essayez les dates suivantes.",
+    "timezone": "Les horaires sont affichés dans le fuseau du cabinet : {zone}.",
+    "fields": { "name": "Nom complet", "phone": "Numéro de mobile", "firstVisit": "C'est ma première visite dans ce cabinet" },
+    "hints": { "phone": "Par exemple 0612 345 678, ou +33 6 12 34 56 78 depuis l'étranger." },
+    "consent": {
+      "privacy": "J'accepte que le cabinet utilise mon nom et mon numéro de téléphone pour gérer ce rendez-vous.",
+      "whatsapp": "Envoyez-moi la confirmation et les rappels sur WhatsApp"
+    },
+    "submit": "Confirmer le rendez-vous",
+    "errors": {
+      "invalid": "Saisissez votre nom complet et cochez la première case d'accord.",
+      "invalidPhone": "Ce numéro de téléphone n'est pas valide. Vérifiez-le ou ajoutez l'indicatif du pays, par exemple +212.",
+      "slotTaken": "Cet horaire vient d'être pris. Revenez en arrière et choisissez un autre horaire.",
+      "tooMany": "Vous avez déjà le nombre maximal de rendez-vous à venir. Annulez-en un ou appelez le cabinet.",
+      "blocked": "La prise de rendez-vous en ligne n'est pas disponible pour ce numéro. Appelez le cabinet pour réserver.",
+      "failed": "Impossible de réserver ce rendez-vous. Réessayez."
+    },
+    "manage": {
+      "title": "Votre rendez-vous",
+      "confirmed": { "title": "Votre rendez-vous est réservé", "body": "Le cabinet vous attend. Vous n'avez rien d'autre à faire." },
+      "pending": { "title": "Demande envoyée", "body": "Le cabinet doit encore confirmer ce rendez-vous." },
+      "cancelled": { "title": "Ce rendez-vous est annulé", "body": "L'horaire a été libéré pour d'autres patients." },
+      "keepLink": "Enregistrez l'adresse de cette page. C'est le seul moyen d'annuler en ligne.",
+      "cancel": "Annuler ce rendez-vous",
+      "cancelQuestion": "Annuler ce rendez-vous ? L'horaire sera proposé à d'autres patients.",
+      "cancelYes": "Oui, l'annuler",
+      "cancelNo": "Non, le garder",
+      "tooLate": "Il est trop tard pour annuler en ligne (moins de {hours, plural, one {# heure} other {# heures}} avant). Appelez le cabinet.",
+      "bookAgain": "Prendre un nouveau rendez-vous"
+    }
+  },
   "status": {
     "pending": "En attente",
     "confirmed": "Confirmé",

@@ -4,6 +4,13 @@
   --font-inter: "Hanken Grotesk Variable", "IBM Plex Sans Arabic";
 }
 
+/* Arc components assume this reset: without it a full-width input overflows its container. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   background: var(--background);
