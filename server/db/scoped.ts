@@ -11,6 +11,14 @@ export type AppointmentStatus = (typeof schema.APPOINTMENT_STATUSES)[number];
 export type AppointmentSource = (typeof schema.APPOINTMENT_SOURCES)[number];
 type Actor = { type: "user"; userId: string } | { type: "patient" } | { type: "system" };
 
+type ServiceInput = {
+  name: Partial<Record<"fr" | "ar" | "en", string>>;
+  durationMinutes: number;
+  priceMinor?: number | null;
+  bufferAfterMinutes?: number;
+  bookableOnline?: boolean;
+};
+
 const UNIT = 5 * 60_000;
 const self = sql`${patient}.${sql.identifier("id")}`;
 const isActive = (s: AppointmentStatus) => (ACTIVE_STATUSES as readonly string[]).includes(s);
@@ -77,7 +85,7 @@ export function clinicDb(db: Db, clinicId: string) {
         if (from % UNIT !== 0 || to % UNIT !== 0) throw new BookingError("not_on_grid");
 
         const id = crypto.randomUUID();
-        const slots = [];
+        const slots: (typeof appointmentSlot.$inferInsert)[] = [];
         for (let t = from; t < to; t += UNIT) slots.push({ practitionerId: doc.id, slotStart: new Date(t), clinicId, appointmentId: id });
 
         try {
@@ -100,7 +108,8 @@ export function clinicDb(db: Db, clinicId: string) {
               manageTokenExpiresAt: input.manageTokenHash ? new Date(end) : null,
             }),
             // The primary key (practitioner, slot start) rejects any overlap and rolls the batch back.
-            db.insert(appointmentSlot).values(slots),
+            // D1 allows 100 bound values per statement, so a long visit is written 12 units at a time.
+            ...Array.from({ length: Math.ceil(slots.length / 12) }, (_, i) => db.insert(appointmentSlot).values(slots.slice(i * 12, i * 12 + 12))),
             db.insert(appointmentEvent).values({
               clinicId,
               appointmentId: id,
@@ -209,11 +218,48 @@ export function clinicDb(db: Db, clinicId: string) {
 
     services: {
       list: () => db.select().from(service).where(eq(service.clinicId, clinicId)).orderBy(service.position),
-      async create(input: { name: Partial<Record<"fr" | "ar" | "en", string>>; durationMinutes: number; priceMinor?: number }) {
+      async create(input: ServiceInput) {
         const id = crypto.randomUUID();
         await db.insert(service).values({ id, clinicId, ...input });
         return id;
       },
+      async update(id: string, input: ServiceInput) {
+        const done = await db.update(service).set(input).where(and(eq(service.id, id), eq(service.clinicId, clinicId))).returning({ id: service.id });
+        return done.length > 0;
+      },
+      /** "in_use" when a visit was ever booked for it: those visits must keep their service. */
+      async remove(id: string): Promise<"removed" | "in_use" | "not_found"> {
+        const mine = and(eq(service.id, id), eq(service.clinicId, clinicId));
+        const [used] = await db.select({ n: count() }).from(appointment).where(and(eq(appointment.serviceId, id), eq(appointment.clinicId, clinicId)));
+        if (used.n > 0) return "in_use";
+        return (await db.delete(service).where(mine).returning({ id: service.id })).length ? "removed" : "not_found";
+      },
+    },
+
+    hours: {
+      list: (practitionerId: string) =>
+        db
+          .select({ weekday: weeklyHours.weekday, startMinute: weeklyHours.startMinute, endMinute: weeklyHours.endMinute })
+          .from(weeklyHours)
+          .where(and(eq(weeklyHours.clinicId, clinicId), eq(weeklyHours.practitionerId, practitionerId)))
+          .orderBy(weeklyHours.weekday, weeklyHours.startMinute),
+
+      /** Swaps a practitioner's whole week in one atomic batch. Returns false for another clinic's practitioner. */
+      async replace(practitionerId: string, rows: { weekday: number; startMinute: number; endMinute: number }[]) {
+        const [doc] = await db.select({ id: practitioner.id }).from(practitioner).where(and(eq(practitioner.id, practitionerId), eq(practitioner.clinicId, clinicId)));
+        if (!doc) return false;
+        const clear = db.delete(weeklyHours).where(and(eq(weeklyHours.clinicId, clinicId), eq(weeklyHours.practitionerId, practitionerId)));
+        // A week with every day closed has nothing to insert.
+        await (rows.length ? db.batch([clear, db.insert(weeklyHours).values(rows.map((r) => ({ ...r, clinicId, practitionerId })))]) : clear);
+        return true;
+      },
+    },
+
+    // Whole-clinic closures only (practitioner_id null) until a clinic can have several practitioners.
+    timeOff: {
+      list: () => db.select().from(timeOff).where(eq(timeOff.clinicId, clinicId)).orderBy(timeOff.startDate),
+      add: (input: { startDate: string; endDate: string; reason?: string }) => db.insert(timeOff).values({ clinicId, ...input }),
+      remove: (id: string) => db.delete(timeOff).where(and(eq(timeOff.id, id), eq(timeOff.clinicId, clinicId))),
     },
 
     practitioners: {

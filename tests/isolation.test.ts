@@ -141,6 +141,52 @@ describe("public booking", () => {
   });
 });
 
+describe("clinic setup", () => {
+  it("lets a clinic edit and remove only its own services, and keeps one that has visits", async () => {
+    expect(await b.scoped.services.update(a.serviceId, { name: { fr: "Vol" }, durationMinutes: 5 })).toBe(false);
+    expect(await b.scoped.services.remove(a.serviceId)).toBe("not_found");
+    expect(await a.scoped.services.update(a.serviceId, { name: { fr: "Suivi" }, durationMinutes: 20, priceMinor: null })).toBe(true);
+    expect((await a.scoped.services.list())[0]).toMatchObject({ name: { fr: "Suivi" }, durationMinutes: 20 });
+
+    await book(a, "09:00");
+    expect(await a.scoped.services.remove(a.serviceId)).toBe("in_use");
+    const spare = await a.scoped.services.create({ name: { fr: "Bilan" }, durationMinutes: 45 });
+    expect(await a.scoped.services.remove(spare)).toBe("removed");
+    expect(await a.scoped.services.list()).toHaveLength(1);
+  });
+
+  it("books a long visit and still refuses an overlap with its last minutes", async () => {
+    const long = await a.scoped.services.create({ name: { fr: "Bilan" }, durationMinutes: 180 });
+    const visit = (time: string, serviceId: string) =>
+      a.scoped.appointments.book({ practitionerId: a.practitionerId, serviceId, patientId: a.patientId, startAt: at(time), status: "confirmed", source: "staff", actor: { type: "system" } });
+    await visit("09:00", long);
+    await expect(visit("11:30", a.serviceId)).rejects.toMatchObject({ code: "slot_taken" });
+    await visit("12:00", a.serviceId);
+  });
+
+  it("replaces one practitioner's week and refuses another clinic's practitioner", async () => {
+    const week = [{ weekday: 1, startMinute: 540, endMinute: 720 }, { weekday: 1, startMinute: 840, endMinute: 1020 }];
+    expect(await b.scoped.hours.replace(a.practitionerId, week)).toBe(false);
+    expect(await a.scoped.hours.replace(a.practitionerId, week)).toBe(true);
+    expect(await a.scoped.hours.replace(a.practitionerId, [week[0]])).toBe(true);
+    expect(await a.scoped.hours.list(a.practitionerId)).toEqual([week[0]]);
+    expect(await b.scoped.hours.list(a.practitionerId)).toEqual([]);
+    expect(await a.scoped.hours.replace(a.practitionerId, [])).toBe(true);
+    expect(await a.scoped.hours.list(a.practitionerId)).toEqual([]);
+  });
+
+  it("keeps closures per clinic", async () => {
+    await a.scoped.timeOff.add({ startDate: "2027-08-01", endDate: "2027-08-15", reason: "Congés" });
+    const [closure] = await a.scoped.timeOff.list();
+    expect(await b.scoped.timeOff.list()).toEqual([]);
+    await b.scoped.timeOff.remove(closure.id);
+    expect(await a.scoped.timeOff.list()).toHaveLength(1);
+    expect((await a.scoped.availability(a.practitionerId, new Date(), new Date())).timeOff).toHaveLength(1);
+    await a.scoped.timeOff.remove(closure.id);
+    expect(await a.scoped.timeOff.list()).toEqual([]);
+  });
+});
+
 describe("tenant isolation", () => {
   it("does not let a clinic read another clinic's patients or appointments", async () => {
     await book(b, "09:00");

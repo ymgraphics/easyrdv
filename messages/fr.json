@@ -1,7 +1,59 @@
 {
   "app": { "name": "easyrdv", "tagline": "Prise de rendez-vous en ligne pour médecins, avec rappels WhatsApp." },
   "language": { "label": "Langue", "fr": "Français", "ar": "العربية", "en": "English" },
-  "nav": { "main": "Tableau de bord", "today": "Aujourd'hui", "appointments": "Rendez-vous", "patients": "Patients", "signOut": "Se déconnecter" },
+  "nav": { "main": "Tableau de bord", "today": "Aujourd'hui", "appointments": "Rendez-vous", "patients": "Patients", "services": "Prestations", "availability": "Disponibilités", "signOut": "Se déconnecter" },
+  "setup": {
+    "saved": "Enregistré",
+    "errors": {
+      "forbidden": "Votre rôle ne permet pas de modifier ces réglages. Demandez au propriétaire du cabinet.",
+      "notFound": "Cet élément n'existe plus. Rechargez la page.",
+      "invalidService": "Saisissez un nom, une durée de 5 à 480 minutes par pas de 5, et un prix de 0 ou plus.",
+      "serviceInUse": "Cette prestation a des rendez-vous et ne peut pas être supprimée. Décochez la réservation en ligne pour la masquer aux patients.",
+      "invalidHours": "Vérifiez les horaires : chaque plage a besoin d'un début et d'une fin plus tardive, par pas de 5 minutes, et la deuxième plage doit commencer après la fin de la première.",
+      "invalidDates": "Saisissez un premier jour et un dernier jour identique ou postérieur."
+    }
+  },
+  "services": {
+    "title": "Prestations",
+    "lead": "Ce que les patients peuvent réserver, et la durée de chaque consultation.",
+    "openBookingPage": "Ouvrir votre page de réservation",
+    "fields": {
+      "name": "Nom affiché aux patients",
+      "duration": "Durée (minutes)",
+      "buffer": "Pause après (minutes)",
+      "price": "Prix ({currency})",
+      "online": "Les patients peuvent la réserver en ligne"
+    },
+    "hints": { "buffer": "Temps gardé libre après chaque consultation.", "price": "Laissez vide pour n'afficher aucun prix." },
+    "save": "Enregistrer",
+    "remove": "Supprimer cette prestation",
+    "removeQuestion": "Supprimer cette prestation ? Cette action est définitive.",
+    "add": { "title": "Ajouter une prestation", "submit": "Ajouter la prestation" }
+  },
+  "availability": {
+    "title": "Disponibilités",
+    "lead": "Quand les patients peuvent réserver. Les horaires sont dans le fuseau du cabinet ({timezone}).",
+    "openBookingPage": "Ouvrir votre page de réservation",
+    "week": {
+      "title": "Horaires de la semaine",
+      "hint": "Jusqu'à deux plages par jour, par exemple matin et après-midi. Laissez un jour vide pour le fermer.",
+      "firstFrom": "Première plage, de",
+      "firstTo": "Première plage, à",
+      "secondFrom": "Deuxième plage, de",
+      "secondTo": "Deuxième plage, à",
+      "save": "Enregistrer les horaires"
+    },
+    "closures": {
+      "title": "Jours de fermeture",
+      "hint": "Jours fériés et congés. Les patients ne peuvent pas réserver ces jours-là.",
+      "range": "Du {from} au {to}",
+      "from": "Premier jour",
+      "to": "Dernier jour",
+      "reason": "Motif (facultatif, non affiché aux patients)",
+      "add": "Ajouter des jours de fermeture",
+      "remove": "Supprimer"
+    }
+  },
   "auth": {
     "signUp": {
       "title": "Créer votre compte",

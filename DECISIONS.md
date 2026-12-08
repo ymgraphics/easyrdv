@@ -28,3 +28,8 @@ Choices made where the build prompt was ambiguous or was changed. Newest last.
 24. **The confirmation page is the manage link.** After booking, the patient lands on `/dr-amina/manage/<token>`. Only the SHA-256 of the token is stored, and the link stops working when the visit ends.
 25. **Phone numbers without a country code are read as Moroccan** (libphonenumber). A country picker waits for the first clinic outside Morocco.
 26. **Left out of the first booking page:** the 5-minute slot hold (the database still refuses a double booking, and the patient is told the time was just taken), rate limiting by IP address, Turnstile, reschedule from the manage link, the calendar file, the landing section (address, map, opening hours), email and reason fields, choosing between several practitioners, the "maximum per day" rule, and funnel events.
+27. **Services and Availability screens.** A service's name is edited in the language the dashboard is shown in; the other languages keep their text and patients fall back to whichever exists. A service that has appointments cannot be removed, only hidden from online booking.
+28. **Up to two ranges of hours per weekday** in the Availability screen (morning and afternoon). The database allows more; the screen does not need them yet.
+29. **Closed days apply to the whole clinic**, and the week belongs to the first active practitioner, until a clinic can have several practitioners (Team screen).
+30. **Owners and staff may edit services and hours.** Practitioners may not, until they can be limited to their own week.
+31. **Left out of these screens:** buffer before a visit, colour, manual approval per service, ordering services, and the preview of resulting slots (the screens link to the live booking page instead).

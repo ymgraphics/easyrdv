@@ -1,7 +1,59 @@
 {
   "app": { "name": "easyrdv", "tagline": "Online appointments for doctors, with WhatsApp reminders." },
   "language": { "label": "Language", "fr": "Français", "ar": "العربية", "en": "English" },
-  "nav": { "main": "Dashboard", "today": "Today", "appointments": "Appointments", "patients": "Patients", "signOut": "Sign out" },
+  "nav": { "main": "Dashboard", "today": "Today", "appointments": "Appointments", "patients": "Patients", "services": "Services", "availability": "Availability", "signOut": "Sign out" },
+  "setup": {
+    "saved": "Saved",
+    "errors": {
+      "forbidden": "Your role cannot change these settings. Ask the clinic owner.",
+      "notFound": "This item no longer exists. Reload the page.",
+      "invalidService": "Enter a name, a duration from 5 to 480 minutes in steps of 5, and a price of 0 or more.",
+      "serviceInUse": "This service has appointments, so it cannot be removed. Untick online booking to hide it from patients.",
+      "invalidHours": "Check the hours: each range needs a start and a later end, in steps of 5 minutes, and the second range must start after the first ends.",
+      "invalidDates": "Enter a first day and a last day that is the same or later."
+    }
+  },
+  "services": {
+    "title": "Services",
+    "lead": "What patients can book, and how long each visit takes.",
+    "openBookingPage": "Open your booking page",
+    "fields": {
+      "name": "Name shown to patients",
+      "duration": "Duration (minutes)",
+      "buffer": "Break after (minutes)",
+      "price": "Price ({currency})",
+      "online": "Patients can book this online"
+    },
+    "hints": { "buffer": "Time kept free after each visit.", "price": "Leave empty to show no price." },
+    "save": "Save",
+    "remove": "Remove this service",
+    "removeQuestion": "Remove this service? This cannot be undone.",
+    "add": { "title": "Add a service", "submit": "Add service" }
+  },
+  "availability": {
+    "title": "Availability",
+    "lead": "When patients can book. Hours are in the clinic's time zone ({timezone}).",
+    "openBookingPage": "Open your booking page",
+    "week": {
+      "title": "Weekly hours",
+      "hint": "Up to two ranges per day, for example morning and afternoon. Leave a day empty to close it.",
+      "firstFrom": "First range, from",
+      "firstTo": "First range, to",
+      "secondFrom": "Second range, from",
+      "secondTo": "Second range, to",
+      "save": "Save hours"
+    },
+    "closures": {
+      "title": "Closed days",
+      "hint": "Holidays and time off. Patients cannot book on these days.",
+      "range": "{from} to {to}",
+      "from": "First day",
+      "to": "Last day",
+      "reason": "Reason (optional, not shown to patients)",
+      "add": "Add closed days",
+      "remove": "Remove"
+    }
+  },
   "auth": {
     "signUp": {
       "title": "Create your account",

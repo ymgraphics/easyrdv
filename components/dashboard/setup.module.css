@@ -1,0 +1,173 @@
+.head {
+  display: grid;
+  gap: 4px;
+}
+
+.title {
+  font-size: var(--text-3xl);
+}
+
+.lead {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.stack {
+  display: grid;
+  gap: 16px;
+  max-width: 760px;
+}
+
+.card {
+  display: grid;
+  gap: 16px;
+  padding: 20px clamp(16px, 3vw, 24px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface);
+  background: var(--surface);
+}
+
+.cardTitle {
+  font-size: var(--text-lg);
+}
+
+.muted {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  align-items: start;
+  gap: 12px 16px;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: var(--text-sm);
+}
+
+.check input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--foreground);
+}
+
+.submit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.saved {
+  color: var(--success);
+  font-size: var(--text-sm);
+}
+
+/* The remove button sits under its card's main form, visually quieter. */
+.remove {
+  justify-items: start;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--border-subtle);
+}
+
+/* One weekday per row: name, then two "from – to" pairs. Stacks on a phone. */
+.week {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.day {
+  display: grid;
+  grid-template-columns: minmax(96px, 1fr) repeat(2, auto);
+  align-items: center;
+  gap: 8px 20px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 10px 0;
+  border: 0;
+  border-block-end: 1px solid var(--border-subtle);
+}
+
+.day legend {
+  float: inline-start;
+  padding: 0;
+  font-weight: 500;
+}
+
+.range {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+}
+
+.time,
+.native {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--foreground);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.closures {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.closures li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 8px 0;
+  border-block-end: 1px solid var(--border-subtle);
+}
+
+.closures small {
+  display: block;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 560px) {
+  .day {
+    grid-template-columns: 1fr;
+  }
+}
