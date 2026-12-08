@@ -267,6 +267,15 @@ describe("tenant isolation", () => {
     expect(await b.scoped.appointments.recent()).toHaveLength(1);
   });
 
+  it("opens one appointment and its history only inside its own clinic", async () => {
+    const id = await book(b, "09:00");
+    await b.scoped.appointments.setStatus(id, "checked_in", { type: "system" });
+    expect((await b.scoped.appointments.byId(id))?.status).toBe("checked_in");
+    expect((await b.scoped.appointments.events(id)).map((e) => e.toStatus)).toEqual(["confirmed", "checked_in"]);
+    expect(await a.scoped.appointments.byId(id)).toBeUndefined();
+    expect(await a.scoped.appointments.events(id)).toHaveLength(0);
+  });
+
   it("does not let a clinic change another clinic's appointment", async () => {
     const id = await book(b, "09:00");
     expect(await a.scoped.appointments.setStatus(id, "cancelled_by_clinic", { type: "system" })).toBe(false);

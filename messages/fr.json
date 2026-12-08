@@ -11,6 +11,7 @@
       "slotTaken": "Un autre rendez-vous occupe déjà cet horaire. Choisissez un autre horaire.",
       "invalidInvite": "Saisissez une adresse e-mail valide et choisissez un rôle.",
       "inviteFailed": "Impossible d'envoyer cette invitation. Cette personne fait peut-être déjà partie de votre cabinet.",
+      "statusRefused": "Ce changement n'est plus possible. Rechargez la page pour voir le statut actuel.",
       "forbidden": "Votre rôle ne permet pas de modifier ces réglages. Demandez au propriétaire du cabinet.",
       "notFound": "Cet élément n'existe plus. Rechargez la page.",
       "invalidService": "Saisissez un nom, une durée de 5 à 480 minutes par pas de 5, et un prix de 0 ou plus.",
@@ -261,6 +262,18 @@
     "signInFirst": "Connectez-vous ou créez un compte avec {email}, puis ouvrez de nouveau ce lien.",
     "wrongAccount": "Cette invitation a été envoyée à {email}. Déconnectez-vous, puis connectez-vous avec cette adresse.",
     "failed": "Impossible de vous ajouter au cabinet. Réessayez, ou demandez une nouvelle invitation au propriétaire."
+  },
+  "appointment": {
+    "back": "Tous les rendez-vous",
+    "open": "Ouvrir le rendez-vous de {patient}",
+    "status": "Statut",
+    "practitioner": "Avec",
+    "firstVisit": "Première visite",
+    "yes": "Oui",
+    "history": "Historique",
+    "by": { "user": "Par le cabinet", "patient": "Par le patient", "system": "Automatique" },
+    "moves": { "confirmed": "Confirmer", "checked_in": "Marquer arrivé", "completed": "Terminer", "no_show": "Absent", "cancelled_by_clinic": "Annuler le rendez-vous" },
+    "cancelQuestion": "Annuler ce rendez-vous ? Son horaire redevient libre."
   },
   "appointments": {
     "title": "Rendez-vous",

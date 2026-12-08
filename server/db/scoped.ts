@@ -142,6 +142,16 @@ export function clinicDb(db: Db, clinicId: string) {
           .where(and(eq(appointment.clinicId, clinicId), gte(appointment.startAt, from), lt(appointment.startAt, to)))
           .orderBy(appointment.startAt),
 
+      byId: async (id: string) => (await appointmentRows().where(and(eq(appointment.id, id), eq(appointment.clinicId, clinicId))))[0],
+
+      /** Every status this visit has had, oldest first, with who caused each change. */
+      events: (id: string) =>
+        db
+          .select({ id: appointmentEvent.id, toStatus: appointmentEvent.toStatus, actorType: appointmentEvent.actorType, createdAt: appointmentEvent.createdAt })
+          .from(appointmentEvent)
+          .where(and(eq(appointmentEvent.appointmentId, id), eq(appointmentEvent.clinicId, clinicId)))
+          .orderBy(appointmentEvent.createdAt),
+
       // shortcut: newest 200 only, add paging when the appointments screen gets filters
       recent: () => appointmentRows().where(eq(appointment.clinicId, clinicId)).orderBy(desc(appointment.startAt)).limit(200),
 

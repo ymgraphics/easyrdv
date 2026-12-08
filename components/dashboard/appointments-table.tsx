@@ -5,6 +5,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { SearchField } from "@/components/arc/search-field/search-field";
 import { SortableDataTable, type DataColumn } from "@/components/arc/sortable-data-table/sortable-data-table";
 import type { AppointmentStatus, AppointmentView } from "@/lib/views";
+import { Link } from "@/i18n/navigation";
 import { StatusBadge } from "./status";
 import styles from "./list.module.css";
 
@@ -25,7 +26,12 @@ export function AppointmentsTable({ appointments }: { appointments: AppointmentV
       numeric: false,
       render: (value) => format.dateTime(new Date(value as number), { dateStyle: "medium", timeStyle: "short" }),
     },
-    { key: "patient", label: t("appointments.columns.patient"), sortable: true },
+    {
+      key: "patient",
+      label: t("appointments.columns.patient"),
+      sortable: true,
+      render: (value, row) => <Link href={`/dashboard/appointments/${row.id}`}>{value as string}</Link>,
+    },
     { key: "service", label: t("appointments.columns.service"), sortable: true },
     {
       key: "status",

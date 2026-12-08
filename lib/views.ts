@@ -25,3 +25,10 @@ export type PatientView = {
   whatsappConsent: boolean;
   lastVisitAt: number | null;
 };
+
+/** The status changes the clinic may make by hand. Anything else is refused on the server. */
+export const STAFF_MOVES: Partial<Record<AppointmentStatus, AppointmentStatus[]>> = {
+  pending: ["confirmed", "checked_in", "no_show", "cancelled_by_clinic"],
+  confirmed: ["checked_in", "no_show", "cancelled_by_clinic"],
+  checked_in: ["completed"],
+};

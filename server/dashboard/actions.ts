@@ -5,21 +5,32 @@ import { parsePhoneNumberFromString } from "libphonenumber-js/min";
 import { getLocale } from "next-intl/server";
 import { z } from "zod";
 import { redirect } from "@/i18n/navigation";
+import { STAFF_MOVES } from "@/lib/views";
 import { requireClinic } from "../auth/session";
 import { db } from "../db/client";
 import { BookingError, clinicDb } from "../db/scoped";
 import type { SetupResult } from "../setup/actions";
 
 // The only status changes the Today screen may ask for.
-const statusChange = z.object({ id: z.string().uuid(), status: z.enum(["checked_in", "completed", "no_show"]) });
+const statusChange = z.object({ id: z.string().uuid(), status: z.enum(["confirmed", "checked_in", "completed", "no_show", "cancelled_by_clinic"]) });
 
 export async function setAppointmentStatus(id: string, status: string) {
   const { user, clinic } = await requireClinic(await getLocale());
   const input = statusChange.safeParse({ id, status });
   if (!input.success) return { ok: false };
   // shortcut: every clinic role may do this, restrict practitioners to their own visits when the Team screen lands
-  const ok = await clinicDb(db, clinic.id).appointments.setStatus(input.data.id, input.data.status, { type: "user", userId: user.id });
+  const scoped = clinicDb(db, clinic.id);
+  const current = await scoped.appointments.byId(input.data.id);
+  // Only the next steps of a visit are allowed: a cancelled visit cannot be checked in, and so on.
+  if (!current || !STAFF_MOVES[current.status]?.includes(input.data.status)) return { ok: false };
+  const ok = await scoped.appointments.setStatus(input.data.id, input.data.status, { type: "user", userId: user.id });
   return { ok };
+}
+
+/** The same change, for the forms on the appointment's own page. */
+export async function changeStatus(form: FormData): Promise<SetupResult> {
+  const { ok } = await setAppointmentStatus(String(form.get("id")), String(form.get("status")));
+  return ok ? { ok: true } : { ok: false, error: "statusRefused" };
 }
 
 /** Development only: fills an empty clinic with example patients and a day of appointments. */

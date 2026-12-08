@@ -221,3 +221,40 @@
 .people span {
   color: var(--text-secondary);
 }
+
+/* Label and value pairs on an appointment. */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.facts dt {
+  color: var(--text-secondary);
+}
+
+.facts dd {
+  margin: 4px 0 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.facts a {
+  color: var(--foreground);
+}
+
+.moves {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 12px;
+  padding-block-start: 16px;
+  border-block-start: 1px solid var(--border-subtle);
+}
+
+.people time {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}

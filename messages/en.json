@@ -11,6 +11,7 @@
       "slotTaken": "Another appointment already uses this time. Choose another time.",
       "invalidInvite": "Enter a valid email address and choose a role.",
       "inviteFailed": "We could not send this invitation. This person may already be in your clinic.",
+      "statusRefused": "This change is no longer possible. Reload the page to see the current status.",
       "forbidden": "Your role cannot change these settings. Ask the clinic owner.",
       "notFound": "This item no longer exists. Reload the page.",
       "invalidService": "Enter a name, a duration from 5 to 480 minutes in steps of 5, and a price of 0 or more.",
@@ -261,6 +262,18 @@
     "signInFirst": "Sign in or create an account with {email}, then open this link again.",
     "wrongAccount": "This invitation was sent to {email}. Sign out, then sign in with that address.",
     "failed": "We could not add you to the clinic. Try again, or ask the owner for a new invitation."
+  },
+  "appointment": {
+    "back": "All appointments",
+    "open": "Open the appointment of {patient}",
+    "status": "Status",
+    "practitioner": "With",
+    "firstVisit": "First visit",
+    "yes": "Yes",
+    "history": "History",
+    "by": { "user": "By the clinic", "patient": "By the patient", "system": "Automatic" },
+    "moves": { "confirmed": "Confirm", "checked_in": "Check in", "completed": "Complete", "no_show": "No-show", "cancelled_by_clinic": "Cancel appointment" },
+    "cancelQuestion": "Cancel this appointment? Its time becomes free again."
   },
   "appointments": {
     "title": "Appointments",
