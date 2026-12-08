@@ -42,6 +42,8 @@ export function authOptions(sendEmail: (mail: Mail) => Promise<void>) {
     },
     session: { expiresIn: 60 * 60 * 24 * 14 },
     rateLimit: { enabled: true, storage: "database" },
+    // Cloudflare puts the visitor's address here; without it every visitor shares one rate limit.
+    advanced: { ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] } },
     plugins: [
       organization({
         ac,

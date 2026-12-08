@@ -1,7 +1,7 @@
 {
   "app": { "name": "easyrdv", "tagline": "Prise de rendez-vous en ligne pour médecins, avec rappels WhatsApp." },
   "language": { "label": "Langue", "fr": "Français", "ar": "العربية", "en": "English" },
-  "nav": { "main": "Tableau de bord", "today": "Aujourd'hui", "calendar": "Agenda", "appointments": "Rendez-vous", "patients": "Patients", "services": "Prestations", "availability": "Disponibilités", "signOut": "Se déconnecter" },
+  "nav": { "main": "Tableau de bord", "today": "Aujourd'hui", "calendar": "Agenda", "appointments": "Rendez-vous", "patients": "Patients", "services": "Prestations", "availability": "Disponibilités", "team": "Équipe", "signOut": "Se déconnecter" },
   "setup": {
     "saved": "Enregistré",
     "errors": {
@@ -9,6 +9,8 @@
       "invalidPhone": "Ce numéro de téléphone n'est pas valide. Vérifiez-le ou ajoutez l'indicatif du pays, par exemple +212.",
       "nameNeeded": "Ce numéro est nouveau. Saisissez le nom complet du patient.",
       "slotTaken": "Un autre rendez-vous occupe déjà cet horaire. Choisissez un autre horaire.",
+      "invalidInvite": "Saisissez une adresse e-mail valide et choisissez un rôle.",
+      "inviteFailed": "Impossible d'envoyer cette invitation. Cette personne fait peut-être déjà partie de votre cabinet.",
       "forbidden": "Votre rôle ne permet pas de modifier ces réglages. Demandez au propriétaire du cabinet.",
       "notFound": "Cet élément n'existe plus. Rechargez la page.",
       "invalidService": "Saisissez un nom, une durée de 5 à 480 minutes par pas de 5, et un prix de 0 ou plus.",
@@ -232,6 +234,33 @@
     "noServices": "Ajoutez une prestation avant de réserver.",
     "addService": "Ouvrir Prestations",
     "open": "Nouveau rendez-vous"
+  },
+  "team": {
+    "title": "Équipe",
+    "lead": "Qui peut se connecter à ce cabinet, et ce que chacun peut faire.",
+    "ownerOnly": "Qui peut se connecter à ce cabinet. Seul le propriétaire peut inviter ou retirer des personnes.",
+    "members": "Personnes de ce cabinet",
+    "you": "{name} (vous)",
+    "roles": { "owner": "Propriétaire", "staff": "Secrétariat", "practitioner": "Praticien" },
+    "remove": "Retirer",
+    "removeQuestion": "Retirer {name} de ce cabinet ? Cette personne ne pourra plus s'y connecter.",
+    "invite": {
+      "title": "Inviter quelqu'un",
+      "hint": "Le secrétariat gère la journée du cabinet et peut modifier les prestations et les horaires. Les praticiens voient les rendez-vous et les patients, mais ne peuvent pas modifier les réglages du cabinet. L'invitation est valable 2 jours.",
+      "email": "Son e-mail",
+      "role": "Rôle",
+      "submit": "Envoyer l'invitation"
+    },
+    "pending": { "title": "En attente de réponse", "cancel": "Annuler l'invitation", "expires": "Valable jusqu'au {date}" }
+  },
+  "invitation": {
+    "title": "Rejoindre un cabinet",
+    "body": "{clinic} vous invite à le rejoindre en tant que : {role}.",
+    "join": "Rejoindre le cabinet",
+    "invalid": "Cette invitation ne fonctionne plus. Demandez au propriétaire du cabinet d'en envoyer une nouvelle.",
+    "signInFirst": "Connectez-vous ou créez un compte avec {email}, puis ouvrez de nouveau ce lien.",
+    "wrongAccount": "Cette invitation a été envoyée à {email}. Déconnectez-vous, puis connectez-vous avec cette adresse.",
+    "failed": "Impossible de vous ajouter au cabinet. Réessayez, ou demandez une nouvelle invitation au propriétaire."
   },
   "appointments": {
     "title": "Rendez-vous",

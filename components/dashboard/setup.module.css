@@ -191,3 +191,33 @@
   font: inherit;
   font-size: var(--text-field);
 }
+
+/* A list of people: who they are on one side, the action on the other. */
+.people {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.people li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding-block: 12px;
+  border-block-start: 1px solid var(--border-subtle);
+}
+
+.people li > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.people span {
+  color: var(--text-secondary);
+}

@@ -1,7 +1,7 @@
 {
   "app": { "name": "easyrdv", "tagline": "Online appointments for doctors, with WhatsApp reminders." },
   "language": { "label": "Language", "fr": "Français", "ar": "العربية", "en": "English" },
-  "nav": { "main": "Dashboard", "today": "Today", "calendar": "Calendar", "appointments": "Appointments", "patients": "Patients", "services": "Services", "availability": "Availability", "signOut": "Sign out" },
+  "nav": { "main": "Dashboard", "today": "Today", "calendar": "Calendar", "appointments": "Appointments", "patients": "Patients", "services": "Services", "availability": "Availability", "team": "Team", "signOut": "Sign out" },
   "setup": {
     "saved": "Saved",
     "errors": {
@@ -9,6 +9,8 @@
       "invalidPhone": "This phone number is not valid. Check it, or add the country code, for example +212.",
       "nameNeeded": "This number is new. Enter the patient's full name.",
       "slotTaken": "Another appointment already uses this time. Choose another time.",
+      "invalidInvite": "Enter a valid email address and choose a role.",
+      "inviteFailed": "We could not send this invitation. This person may already be in your clinic.",
       "forbidden": "Your role cannot change these settings. Ask the clinic owner.",
       "notFound": "This item no longer exists. Reload the page.",
       "invalidService": "Enter a name, a duration from 5 to 480 minutes in steps of 5, and a price of 0 or more.",
@@ -232,6 +234,33 @@
     "noServices": "Add a service before booking.",
     "addService": "Open Services",
     "open": "New appointment"
+  },
+  "team": {
+    "title": "Team",
+    "lead": "Who can sign in to this clinic, and what they can do.",
+    "ownerOnly": "Who can sign in to this clinic. Only the owner can invite or remove people.",
+    "members": "People in this clinic",
+    "you": "{name} (you)",
+    "roles": { "owner": "Owner", "staff": "Staff", "practitioner": "Practitioner" },
+    "remove": "Remove",
+    "removeQuestion": "Remove {name} from this clinic? They will no longer be able to sign in to it.",
+    "invite": {
+      "title": "Invite someone",
+      "hint": "Staff run the clinic's day and can change services and hours. Practitioners see appointments and patients but cannot change the clinic's setup. The invitation works for 2 days.",
+      "email": "Their email",
+      "role": "Role",
+      "submit": "Send invitation"
+    },
+    "pending": { "title": "Waiting for an answer", "cancel": "Cancel invitation", "expires": "Works until {date}" }
+  },
+  "invitation": {
+    "title": "Join a clinic",
+    "body": "{clinic} invites you to join as {role}.",
+    "join": "Join the clinic",
+    "invalid": "This invitation no longer works. Ask the clinic owner to send a new one.",
+    "signInFirst": "Sign in or create an account with {email}, then open this link again.",
+    "wrongAccount": "This invitation was sent to {email}. Sign out, then sign in with that address.",
+    "failed": "We could not add you to the clinic. Try again, or ask the owner for a new invitation."
   },
   "appointments": {
     "title": "Appointments",
