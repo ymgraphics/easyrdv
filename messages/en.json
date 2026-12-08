@@ -5,6 +5,10 @@
   "setup": {
     "saved": "Saved",
     "errors": {
+      "invalidAppointment": "Check the service, the date and the time. The time must be in steps of 5 minutes and not more than a day in the past.",
+      "invalidPhone": "This phone number is not valid. Check it, or add the country code, for example +212.",
+      "nameNeeded": "This number is new. Enter the patient's full name.",
+      "slotTaken": "Another appointment already uses this time. Choose another time.",
       "forbidden": "Your role cannot change these settings. Ask the clinic owner.",
       "notFound": "This item no longer exists. Reload the page.",
       "invalidService": "Enter a name, a duration from 5 to 480 minutes in steps of 5, and a price of 0 or more.",
@@ -217,7 +221,18 @@
     "next": { "title": "Next patient", "firstVisit": "First visit", "none": "No one is waiting and no visit is left today." },
     "actions": { "checkIn": "Check in", "complete": "Complete", "noShow": "No-show", "call": "Call" }
   },
-  "calendar": { "title": "Calendar", "weeks": "Change week", "previous": "Previous week", "next": "Next week", "thisWeek": "This week", "empty": "No appointments" },
+  "calendar": { "title": "Calendar", "weeks": "Change week", "previous": "Previous week", "next": "Next week", "thisWeek": "This week", "empty": "No appointments", "new": "New appointment" },
+  "newAppointment": {
+    "title": "New appointment",
+    "lead": "For a phone booking or a walk-in. Opening hours and online booking limits do not apply here. Times are in the clinic's time zone ({timezone}).",
+    "fields": { "service": "Service", "date": "Date", "time": "Time", "phone": "Patient's mobile number", "name": "Patient's full name", "walkIn": "Walk-in: the patient is here now" },
+    "hints": { "time": "In steps of 5 minutes.", "phone": "Type a name or a number to find a known patient.", "name": "Only needed for a new patient." },
+    "minutes": "{minutes} min",
+    "submit": "Book appointment",
+    "noServices": "Add a service before booking.",
+    "addService": "Open Services",
+    "open": "New appointment"
+  },
   "appointments": {
     "title": "Appointments",
     "search": "Search by patient name or phone",

@@ -38,6 +38,9 @@ export default async function CalendarPage({ params, searchParams }: Props) {
         <h1 className={styles.title}>{t("title")}</h1>
         <p className={styles.range}>{format.dateTimeRange(noon(monday), noon(dates[6]), { dateStyle: "long", timeZone: "UTC" })}</p>
         <nav className={styles.nav} aria-label={t("weeks")}>
+          <Link className={styles.link} href="/dashboard/appointments/new">
+            {t("new")}
+          </Link>
           <Link className={styles.link} href={week(addDaysTo(monday, -7))}>
             {t("previous")}
           </Link>

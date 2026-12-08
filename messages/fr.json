@@ -5,6 +5,10 @@
   "setup": {
     "saved": "Enregistré",
     "errors": {
+      "invalidAppointment": "Vérifiez la prestation, la date et l'heure. L'heure doit être par pas de 5 minutes et pas plus d'un jour dans le passé.",
+      "invalidPhone": "Ce numéro de téléphone n'est pas valide. Vérifiez-le ou ajoutez l'indicatif du pays, par exemple +212.",
+      "nameNeeded": "Ce numéro est nouveau. Saisissez le nom complet du patient.",
+      "slotTaken": "Un autre rendez-vous occupe déjà cet horaire. Choisissez un autre horaire.",
       "forbidden": "Votre rôle ne permet pas de modifier ces réglages. Demandez au propriétaire du cabinet.",
       "notFound": "Cet élément n'existe plus. Rechargez la page.",
       "invalidService": "Saisissez un nom, une durée de 5 à 480 minutes par pas de 5, et un prix de 0 ou plus.",
@@ -217,7 +221,18 @@
     "next": { "title": "Prochain patient", "firstVisit": "Première visite", "none": "Personne n'attend et il ne reste aucune consultation aujourd'hui." },
     "actions": { "checkIn": "Marquer arrivé", "complete": "Terminer", "noShow": "Absent", "call": "Appeler" }
   },
-  "calendar": { "title": "Agenda", "weeks": "Changer de semaine", "previous": "Semaine précédente", "next": "Semaine suivante", "thisWeek": "Cette semaine", "empty": "Aucun rendez-vous" },
+  "calendar": { "title": "Agenda", "weeks": "Changer de semaine", "previous": "Semaine précédente", "next": "Semaine suivante", "thisWeek": "Cette semaine", "empty": "Aucun rendez-vous", "new": "Nouveau rendez-vous" },
+  "newAppointment": {
+    "title": "Nouveau rendez-vous",
+    "lead": "Pour une réservation par téléphone ou un patient sans rendez-vous. Les horaires d'ouverture et les limites de la réservation en ligne ne s'appliquent pas ici. Les heures sont dans le fuseau du cabinet ({timezone}).",
+    "fields": { "service": "Prestation", "date": "Date", "time": "Heure", "phone": "Numéro de mobile du patient", "name": "Nom complet du patient", "walkIn": "Sans rendez-vous : le patient est sur place" },
+    "hints": { "time": "Par pas de 5 minutes.", "phone": "Saisissez un nom ou un numéro pour retrouver un patient connu.", "name": "Nécessaire seulement pour un nouveau patient." },
+    "minutes": "{minutes} min",
+    "submit": "Réserver le rendez-vous",
+    "noServices": "Ajoutez une prestation avant de réserver.",
+    "addService": "Ouvrir Prestations",
+    "open": "Nouveau rendez-vous"
+  },
   "appointments": {
     "title": "Rendez-vous",
     "search": "Rechercher par nom ou téléphone du patient",
