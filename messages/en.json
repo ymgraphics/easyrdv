@@ -1,7 +1,7 @@
 {
   "app": { "name": "easyrdv", "tagline": "Online appointments for doctors, with WhatsApp reminders." },
   "language": { "label": "Language", "fr": "Français", "ar": "العربية", "en": "English" },
-  "nav": { "main": "Dashboard", "today": "Today", "calendar": "Calendar", "toSend": "To send", "inbox": "Inbox", "whatsapp": "WhatsApp", "appointments": "Appointments", "patients": "Patients", "services": "Services", "availability": "Availability", "team": "Team", "signOut": "Sign out" },
+  "nav": { "main": "Dashboard", "today": "Today", "calendar": "Calendar", "toSend": "To send", "inbox": "Inbox", "messages": "Message texts", "whatsapp": "WhatsApp", "appointments": "Appointments", "patients": "Patients", "services": "Services", "availability": "Availability", "team": "Team", "signOut": "Sign out" },
   "setup": {
     "saved": "Saved",
     "errors": {
@@ -16,6 +16,8 @@
       "notFound": "This item no longer exists. Reload the page.",
       "notAllowed": "Only the clinic's owner can do this.",
       "riskNeeded": "Tick the box to confirm that you understand the risk.",
+      "invalidText": "Write a text of 10 to 600 characters.",
+      "unknownVariable": "The text contains a word in braces that the app does not know. Check the spelling.",
       "invalidService": "Enter a name, a duration from 5 to 480 minutes in steps of 5, and a price of 0 or more.",
       "serviceInUse": "This service has appointments, so it cannot be removed. Untick online booking to hide it from patients.",
       "invalidHours": "Check the hours: each range needs a start and a later end, in steps of 5 minutes, and the second range must start after the first ends.",
@@ -306,6 +308,18 @@
     "empty": "No reply is waiting.",
     "answer": "Answer in WhatsApp",
     "done": "Mark as done"
+  },
+  "templates": {
+    "title": "Message texts",
+    "lead": "Reword the WhatsApp messages your patients receive. Keep them short and about the appointment only.",
+    "readOnly": "The WhatsApp messages your patients receive. The owner and staff can reword them.",
+    "variables": "These words are replaced in each message:",
+    "text": "Text",
+    "preview": "What the patient receives",
+    "save": "Save this text",
+    "reset": "Back to the default text",
+    "resetQuestion": "Replace your text with the default one?",
+    "unknown": "Not replaced, check the spelling: {list}"
   },
   "whatsappLink": {
     "title": "WhatsApp",

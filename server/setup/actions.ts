@@ -2,6 +2,7 @@
 
 import { getLocale } from "next-intl/server";
 import { z } from "zod";
+import { MESSAGE_KEYS, unknownVariables } from "@/lib/messages";
 import { requireClinic } from "../auth/session";
 import { db } from "../db/client";
 import { clinicDb } from "../db/scoped";
@@ -111,5 +112,28 @@ export async function removeTimeOff(form: FormData): Promise<SetupResult> {
   const input = idOnly.safeParse(Object.fromEntries(form));
   if (!input.success) return fail("notFound");
   await who.scoped.timeOff.remove(input.data.id);
+  return done;
+}
+
+const templateSchema = z.object({ key: z.enum(MESSAGE_KEYS), locale: z.enum(["fr", "ar", "en"]), body: z.string().trim().min(10).max(600) });
+
+/** The clinic's own wording for one WhatsApp message in one language. */
+export async function saveTemplate(form: FormData): Promise<SetupResult> {
+  const who = await editor();
+  if (!who) return fail("notAllowed");
+  const input = templateSchema.safeParse(Object.fromEntries(form));
+  if (!input.success) return fail("invalidText");
+  // A mistyped placeholder would reach patients as "{nom}".
+  if (unknownVariables(input.data.body).length) return fail("unknownVariable");
+  await who.scoped.templates.save(input.data.key, input.data.locale, input.data.body);
+  return done;
+}
+
+export async function resetTemplate(form: FormData): Promise<SetupResult> {
+  const who = await editor();
+  if (!who) return fail("notAllowed");
+  const input = templateSchema.omit({ body: true }).safeParse(Object.fromEntries(form));
+  if (!input.success) return fail("invalidText");
+  await who.scoped.templates.reset(input.data.key, input.data.locale);
   return done;
 }

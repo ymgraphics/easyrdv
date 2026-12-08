@@ -3,6 +3,7 @@ import { createClient } from "@libsql/client";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/libsql";
 import { beforeEach, describe, expect, it } from "vitest";
+import { fill, unknownVariables } from "@/lib/messages";
 import * as schema from "@/server/db/schema";
 import { allow } from "@/server/db/limit";
 import { BookingError, clinicDb, gatewayDb, type ClinicDb, type Db } from "@/server/db/scoped";
@@ -547,5 +548,28 @@ describe("whatsapp replies", () => {
     await reply(a, "hello", undefined, "+212699999999");
     expect(await stored()).toEqual([]);
     expect(await a.scoped.notifications.due(now)).toHaveLength(1);
+  });
+});
+
+describe("message texts", () => {
+  it("keeps each clinic's own wording apart, and gives it back to the default", async () => {
+    await a.scoped.templates.save("appointment_reminder", "fr", "Rappel pour {name}");
+    await a.scoped.templates.save("appointment_reminder", "fr", "Rappel : {name}, le {date}"); // saved again: replaced
+    expect(await a.scoped.templates.list()).toEqual([{ key: "appointment_reminder", locale: "fr", body: "Rappel : {name}, le {date}" }]);
+    expect(await b.scoped.templates.list()).toEqual([]);
+    expect(await gatewayDb(db).templates([b.id])).toEqual([]);
+    expect(await gatewayDb(db).templates([a.id, b.id])).toHaveLength(1);
+
+    await b.scoped.templates.reset("appointment_reminder", "fr"); // not its text
+    expect(await a.scoped.templates.list()).toHaveLength(1);
+    await a.scoped.templates.reset("appointment_reminder", "fr");
+    expect(await a.scoped.templates.list()).toEqual([]);
+  });
+
+  it("fills the known words and points at the unknown ones", () => {
+    const values = { name: "Salma", clinic: "Cabinet", practitioner: "Dr Amina", date: "lundi 1 mars", time: "09:00" };
+    expect(fill("Bonjour {name}, le {date} à {time}. {nom}", values)).toBe("Bonjour Salma, le lundi 1 mars à 09:00. {nom}");
+    expect(unknownVariables("{name} {nom} {} {date}")).toEqual(["nom", ""]);
+    expect(unknownVariables("Bonjour {name}")).toEqual([]);
   });
 });

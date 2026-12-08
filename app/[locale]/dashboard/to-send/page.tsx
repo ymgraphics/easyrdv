@@ -17,12 +17,13 @@ export default async function ToSendPage({ params }: { params: Promise<{ locale:
   setRequestLocale(locale);
   const { clinic } = await requireClinic(locale);
   const t = await getTranslations("toSend");
-  const due = await clinicDb(db, clinic.id).notifications.due();
+  const scoped = clinicDb(db, clinic.id);
+  const [due, custom] = await Promise.all([scoped.notifications.due(), scoped.templates.list()]);
 
   // Each message is written in the patient's own language, not the dashboard's.
   const cards = await Promise.all(
     due.map(async (m) => {
-      const body = await messageBody(m, clinic);
+      const body = await messageBody(m, clinic, custom);
       return { ...m, body, href: `https://wa.me/${m.phone.replace(/\D/g, "")}?text=${encodeURIComponent(body)}` };
     }),
   );

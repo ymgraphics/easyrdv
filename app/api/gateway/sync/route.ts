@@ -38,8 +38,15 @@ export async function POST(request: Request) {
   }
 
   const connected = input.data.sessions.filter((s) => s.status === "connected").map((s) => s.clinicId);
+  const claimed = await gateway.claim(connected);
+  const custom = await gateway.templates([...new Set(claimed.map((m) => m.clinicId))]);
   const messages = await Promise.all(
-    (await gateway.claim(connected)).map(async (m) => ({ id: m.id, clinicId: m.clinicId, phone: m.phone, text: await messageBody(m, { name: m.clinic, timezone: m.timezone }, true) })),
+    claimed.map(async (m) => ({
+      id: m.id,
+      clinicId: m.clinicId,
+      phone: m.phone,
+      text: await messageBody(m, { name: m.clinic, timezone: m.timezone }, custom.filter((c) => c.clinicId === m.clinicId), true),
+    })),
   );
   return Response.json({ want: await gateway.wanted(), messages }, { headers: { "cache-control": "no-store" } });
 }

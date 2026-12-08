@@ -86,4 +86,3 @@ WhatsApp changes its protocol without notice, and sending can break until Bailey
 
 - Delivered and read receipts.
 - Email as a fallback when WhatsApp fails.
-- Message texts edited by the clinic.

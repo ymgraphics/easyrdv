@@ -1,7 +1,7 @@
 {
   "app": { "name": "easyrdv", "tagline": "Prise de rendez-vous en ligne pour médecins, avec rappels WhatsApp." },
   "language": { "label": "Langue", "fr": "Français", "ar": "العربية", "en": "English" },
-  "nav": { "main": "Tableau de bord", "today": "Aujourd'hui", "calendar": "Agenda", "toSend": "À envoyer", "inbox": "Réponses", "whatsapp": "WhatsApp", "appointments": "Rendez-vous", "patients": "Patients", "services": "Prestations", "availability": "Disponibilités", "team": "Équipe", "signOut": "Se déconnecter" },
+  "nav": { "main": "Tableau de bord", "today": "Aujourd'hui", "calendar": "Agenda", "toSend": "À envoyer", "inbox": "Réponses", "messages": "Textes des messages", "whatsapp": "WhatsApp", "appointments": "Rendez-vous", "patients": "Patients", "services": "Prestations", "availability": "Disponibilités", "team": "Équipe", "signOut": "Se déconnecter" },
   "setup": {
     "saved": "Enregistré",
     "errors": {
@@ -16,6 +16,8 @@
       "notFound": "Cet élément n'existe plus. Rechargez la page.",
       "notAllowed": "Seul le propriétaire du cabinet peut faire cela.",
       "riskNeeded": "Cochez la case pour confirmer que vous comprenez le risque.",
+      "invalidText": "Écrivez un texte de 10 à 600 caractères.",
+      "unknownVariable": "Le texte contient un mot entre accolades que l'application ne connaît pas. Vérifiez l'orthographe.",
       "invalidService": "Saisissez un nom, une durée de 5 à 480 minutes par pas de 5, et un prix de 0 ou plus.",
       "serviceInUse": "Cette prestation a des rendez-vous et ne peut pas être supprimée. Décochez la réservation en ligne pour la masquer aux patients.",
       "invalidHours": "Vérifiez les horaires : chaque plage a besoin d'un début et d'une fin plus tardive, par pas de 5 minutes, et la deuxième plage doit commencer après la fin de la première.",
@@ -306,6 +308,18 @@
     "empty": "Aucune réponse en attente.",
     "answer": "Répondre dans WhatsApp",
     "done": "Marquer comme traité"
+  },
+  "templates": {
+    "title": "Textes des messages",
+    "lead": "Reformulez les messages WhatsApp que reçoivent vos patients. Gardez-les courts et limités au rendez-vous.",
+    "readOnly": "Les messages WhatsApp que reçoivent vos patients. Le propriétaire et le personnel peuvent les reformuler.",
+    "variables": "Ces mots sont remplacés dans chaque message :",
+    "text": "Texte",
+    "preview": "Ce que reçoit le patient",
+    "save": "Enregistrer ce texte",
+    "reset": "Revenir au texte par défaut",
+    "resetQuestion": "Remplacer votre texte par le texte par défaut ?",
+    "unknown": "Non remplacé, vérifiez l'orthographe : {list}"
   },
   "whatsappLink": {
     "title": "WhatsApp",

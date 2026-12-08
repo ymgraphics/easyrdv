@@ -7,7 +7,7 @@ import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { alias } from "drizzle-orm/sqlite-core";
 import { localDate } from "@/lib/slots";
 import * as schema from "./schema";
-import { ACTIVE_STATUSES, appointment, appointmentEvent, appointmentSlot, inboundMessage, notificationMessage, patient, practitioner, service, timeOff, weeklyHours, whatsappConsent, whatsappSession } from "./schema";
+import { ACTIVE_STATUSES, appointment, appointmentEvent, appointmentSlot, inboundMessage, notificationMessage, notificationTemplate, patient, practitioner, service, timeOff, weeklyHours, whatsappConsent, whatsappSession } from "./schema";
 
 export type Db = DrizzleD1Database<typeof schema>;
 export type AppointmentStatus = (typeof schema.APPOINTMENT_STATUSES)[number];
@@ -457,6 +457,25 @@ export function clinicDb(db: Db, clinicId: string) {
       },
     },
 
+    /** A clinic's own wording for its WhatsApp messages. Where it has none, the default text is used. */
+    templates: {
+      list: () =>
+        db
+          .select({ key: notificationTemplate.key, locale: notificationTemplate.locale, body: notificationTemplate.body })
+          .from(notificationTemplate)
+          .where(and(eq(notificationTemplate.clinicId, clinicId), eq(notificationTemplate.channel, "whatsapp"))),
+      save: (key: MessageKey, locale: "fr" | "ar" | "en", body: string) =>
+        db
+          .insert(notificationTemplate)
+          .values({ clinicId, key, locale, channel: "whatsapp", body })
+          .onConflictDoUpdate({ target: [notificationTemplate.clinicId, notificationTemplate.key, notificationTemplate.locale, notificationTemplate.channel], set: { body } }),
+      /** Back to the default text. */
+      reset: (key: MessageKey, locale: "fr" | "ar" | "en") =>
+        db
+          .delete(notificationTemplate)
+          .where(and(eq(notificationTemplate.clinicId, clinicId), eq(notificationTemplate.key, key), eq(notificationTemplate.locale, locale), eq(notificationTemplate.channel, "whatsapp"))),
+    },
+
     timeOff: {
       list: () => db.select().from(timeOff).where(eq(timeOff.clinicId, clinicId)).orderBy(timeOff.startDate),
       add: (input: { startDate: string; endDate: string; reason?: string }) => db.insert(timeOff).values({ clinicId, ...input }),
@@ -718,6 +737,15 @@ export function gatewayDb(db: Db) {
         await scoped.notifications.cancelled(next.id);
       }
     },
+
+    /** The reworded texts of the clinics the gateway is about to send for. */
+    templates: (clinicIds: string[]) =>
+      clinicIds.length
+        ? db
+            .select({ clinicId: notificationTemplate.clinicId, key: notificationTemplate.key, locale: notificationTemplate.locale, body: notificationTemplate.body })
+            .from(notificationTemplate)
+            .where(and(inArray(notificationTemplate.clinicId, clinicIds.slice(0, 80)), eq(notificationTemplate.channel, "whatsapp")))
+        : [],
 
     /** Who to warn when a clinic's link ends. */
     ownerEmails: async (clinicId: string) =>
