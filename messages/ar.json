@@ -1,7 +1,7 @@
 {
   "app": { "name": "easyrdv", "tagline": "حجز المواعيد عبر الإنترنت للأطباء، مع تذكيرات واتساب." },
   "language": { "label": "اللغة", "fr": "Français", "ar": "العربية", "en": "English" },
-  "nav": { "main": "لوحة التحكم", "today": "اليوم", "calendar": "التقويم", "toSend": "للإرسال", "inbox": "الردود", "messages": "نصوص الرسائل", "whatsapp": "واتساب", "appointments": "المواعيد", "patients": "المرضى", "services": "الخدمات", "availability": "أوقات العمل", "team": "الفريق", "signOut": "تسجيل الخروج" },
+  "nav": { "main": "لوحة التحكم", "today": "اليوم", "calendar": "التقويم", "toSend": "للإرسال", "inbox": "الردود", "messages": "نصوص الرسائل", "whatsapp": "واتساب", "analytics": "الإحصائيات", "appointments": "المواعيد", "patients": "المرضى", "services": "الخدمات", "availability": "أوقات العمل", "team": "الفريق", "signOut": "تسجيل الخروج" },
   "setup": {
     "saved": "تم الحفظ",
     "errors": {
@@ -404,5 +404,34 @@
       "whatsapp": "رسائل واتساب",
       "lastVisit": "آخر زيارة"
     }
+  },
+  "analytics": {
+    "title": "الإحصائيات",
+    "lead": "نشاط العيادة خلال الفترة المختارة، مقارنة بالفترة التي قبلها.",
+    "ownerOnly": "صاحب العيادة وحده يمكنه رؤية الإحصائيات.",
+    "filters": { "from": "من", "to": "إلى", "practitioner": "الطبيب", "service": "الخدمة", "all": "الكل", "by": "التجميع حسب", "day": "اليوم", "week": "الأسبوع", "month": "الشهر", "apply": "عرض" },
+    "presets": { "7": "آخر 7 أيام", "30": "آخر 30 يوما", "90": "آخر 90 يوما", "365": "آخر 12 شهرا" },
+    "period": "من {from} إلى {to}، مقارنة بـ {beforeFrom} – {beforeTo}",
+    "change": "{value} مقارنة بالفترة السابقة",
+    "points": "{value} نقطة",
+    "none": "—",
+    "csv": "تنزيل CSV",
+    "insight": {
+      "empty": "{day} {part}: {percent} من ساعات العمل فارغة.",
+      "noShow": "الغياب: {now} في هذه الفترة، مقابل {then} في الفترة السابقة.",
+      "morning": "صباحا",
+      "afternoon": "بعد الزوال"
+    },
+    "cards": { "booked": "محجوزة", "completed": "منتهية", "cancelled": "ملغاة", "missed": "غياب", "noShowRate": "نسبة الغياب", "revenue": "المداخيل التقديرية" },
+    "revenueNote": "المواعيد المنتهية مضروبة في ثمن خدمتها.",
+    "volume": { "title": "المواعيد عبر الزمن", "booked": "محجوزة", "completed": "منتهية", "cancelled": "ملغاة", "missed": "غياب" },
+    "reliability": { "title": "الالتزام", "noShowRate": "نسبة الغياب", "cancelledByPatient": "ألغاها المريض", "cancelledByClinic": "ألغتها العيادة", "late": "إلغاءات متأخرة (أقل من 24 ساعة قبل الموعد)", "rescheduled": "نُقلت إلى وقت آخر" },
+    "patients": { "title": "المرضى", "active": "مرضى لهم موعد", "new": "مرضى جدد", "returning": "مرضى سبق لهم الحضور", "repeat": "حضروا أكثر من مرة", "repeatNoShows": "تغيبوا مرتين أو أكثر (منذ البداية)", "missedCount": "{count} غياب" },
+    "demand": { "title": "الطلب", "heatmap": "المواعيد حسب اليوم والساعة", "services": "الخدمات الأكثر طلبا", "lead": "متوسط المدة بين الحجز والموعد", "leadDays": "{days} يوم" },
+    "capacity": { "title": "نسبة الإشغال", "lead": "الوقت الذي تشغله المواعيد من ساعات العمل. الموعد الملغى يحرر وقته.", "practitioner": "حسب الطبيب", "weekday": "حسب يوم الأسبوع", "unfilled": "الوقت الفارغ", "hours": "{hours} س" },
+    "channels": { "title": "مصدر الحجوزات", "source": "حسب المصدر", "tag": "حسب الرابط المشارك", "noTag": "لا توجد حجوزات من رابط معلَّم بعد. أضف ?src=instagram (أو facebook أو poster…) إلى رابط الحجز لتظهر هنا." },
+    "funnel": { "title": "صفحة الحجز", "lead": "عدد الزوار في كل خطوة. يُحسب الزائر مرة واحدة في اليوم، دون أي ملفات تعريف الارتباط.", "dropped": "{percent} توقفوا هنا", "steps": { "page_view": "فتحوا الصفحة", "service_chosen": "اختاروا خدمة", "slot_chosen": "اختاروا وقتا", "details_entered": "أرسلوا معلوماتهم", "booked": "حجزوا" } },
+    "whatsapp": { "title": "واتساب", "sent": "أُرسلت", "delivered": "وصلت", "read": "قُرئت", "failed": "فشلت", "automatic": "أُرسلت تلقائيا", "tapToSend": "أُرسلت يدويا", "confirmed": "تذكيرات أكدها المريض بالرد", "cancelled": "تذكيرات ألغاها المريض بالرد", "noShowConfirmed": "نسبة الغياب بعد تذكير مؤكد", "noShowUnconfirmed": "نسبة الغياب دون تأكيد" },
+    "empty": "لا توجد مواعيد في هذه الفترة."
   }
 }

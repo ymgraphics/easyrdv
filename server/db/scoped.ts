@@ -41,6 +41,8 @@ type NewVisit = {
   /** The booking page's own hold on this time, released as the visit is written. */
   holdToken?: string;
   rescheduledFromId?: string;
+  /** The channel tag of the shared link the patient came from. */
+  sourceTag?: string;
   actor: Actor;
 };
 
@@ -138,6 +140,7 @@ export function clinicDb(db: Db, clinicId: string) {
         manageNonce: input.manageNonce,
         manageTokenExpiresAt: input.manageTokenHash ? new Date(end) : null,
         rescheduledFromId: input.rescheduledFromId,
+        sourceTag: input.sourceTag,
       }),
       ...insertSlots(units.map((slotStart) => ({ practitionerId: input.practitionerId, slotStart, clinicId, appointmentId: id }))),
       db.insert(appointmentEvent).values({ clinicId, appointmentId: id, toStatus: input.status, ...by(input.actor) }),
@@ -189,6 +192,7 @@ export function clinicDb(db: Db, clinicId: string) {
             manageTokenHash: old.manageTokenHash ?? undefined,
             manageNonce: old.manageNonce ?? undefined,
             rescheduledFromId: id,
+            sourceTag: old.sourceTag ?? undefined,
             actor,
           },
           [
@@ -506,6 +510,92 @@ export function clinicDb(db: Db, clinicId: string) {
           .delete(notificationTemplate)
           .where(and(eq(notificationTemplate.clinicId, clinicId), eq(notificationTemplate.key, key), eq(notificationTemplate.locale, locale), eq(notificationTemplate.channel, "whatsapp"))),
     },
+
+    /**
+     * The raw rows behind the Analytics screen, for visits between `start` and `end`.
+     * shortcut: read live on each page view instead of from nightly rollup tables, fine for a
+     * clinic's few thousand visits a year; add rollups when the page takes more than a second.
+     */
+    async analytics(start: Date, end: Date) {
+      const inClinic = eq(appointment.clinicId, clinicId);
+      const cancelled = db
+        .select({ appointmentId: appointmentEvent.appointmentId, at: sql<number>`max(${appointmentEvent.createdAt})`.as("at") })
+        .from(appointmentEvent)
+        .where(and(eq(appointmentEvent.clinicId, clinicId), inArray(appointmentEvent.toStatus, ["cancelled_by_patient", "cancelled_by_clinic"])))
+        .groupBy(appointmentEvent.appointmentId)
+        .as("cancelled");
+      const [visits, firsts, messages, replies, funnel, hours, off] = await Promise.all([
+        db
+          .select({
+            startAt: appointment.startAt,
+            endAt: appointment.endAt,
+            createdAt: appointment.createdAt,
+            status: appointment.status,
+            source: appointment.source,
+            sourceTag: appointment.sourceTag,
+            serviceId: appointment.serviceId,
+            practitionerId: appointment.practitionerId,
+            patientId: appointment.patientId,
+            priceMinor: appointment.priceMinorSnapshot,
+            patientConfirmedAt: appointment.patientConfirmedAt,
+            cancelledAt: cancelled.at,
+          })
+          .from(appointment)
+          .leftJoin(cancelled, eq(cancelled.appointmentId, appointment.id))
+          .where(and(inClinic, gte(appointment.startAt, start), lt(appointment.startAt, end))),
+        db
+          .select({ patientId: appointment.patientId, first: sql<number>`min(${appointment.startAt})` })
+          .from(appointment)
+          .where(and(inClinic, sql`${appointment.status} <> 'rescheduled'`))
+          .groupBy(appointment.patientId),
+        db
+          .select({
+            templateKey: notificationMessage.templateKey,
+            status: notificationMessage.status,
+            sendingMode: notificationMessage.sendingMode,
+            errorCode: notificationMessage.errorCode,
+            dueAt: notificationMessage.dueAt,
+            serviceId: appointment.serviceId,
+            practitionerId: appointment.practitionerId,
+          })
+          .from(notificationMessage)
+          .innerJoin(appointment, eq(appointment.id, notificationMessage.appointmentId))
+          .where(and(eq(notificationMessage.clinicId, clinicId), gte(notificationMessage.dueAt, start), lt(notificationMessage.dueAt, end))),
+        db
+          .select({ handledAs: inboundMessage.handledAs, createdAt: inboundMessage.createdAt })
+          .from(inboundMessage)
+          .where(and(eq(inboundMessage.clinicId, clinicId), gte(inboundMessage.createdAt, start), lt(inboundMessage.createdAt, end))),
+        db
+          .select({ step: schema.funnelEvent.step, sessionHash: schema.funnelEvent.sessionHash, createdAt: schema.funnelEvent.createdAt })
+          .from(schema.funnelEvent)
+          .where(and(eq(schema.funnelEvent.clinicId, clinicId), gte(schema.funnelEvent.createdAt, start), lt(schema.funnelEvent.createdAt, end))),
+        db
+          .select({ practitionerId: weeklyHours.practitionerId, weekday: weeklyHours.weekday, startMinute: weeklyHours.startMinute, endMinute: weeklyHours.endMinute })
+          .from(weeklyHours)
+          .where(eq(weeklyHours.clinicId, clinicId)),
+        db.select({ practitionerId: timeOff.practitionerId, startDate: timeOff.startDate, endDate: timeOff.endDate }).from(timeOff).where(eq(timeOff.clinicId, clinicId)),
+      ]);
+      return {
+        visits: visits.map((v) => ({ ...v, cancelledAt: v.cancelledAt == null ? null : new Date(v.cancelledAt) })),
+        firstVisit: new Map(firsts.map((f) => [f.patientId, new Date(f.first)])),
+        messages,
+        replies,
+        funnel,
+        hours,
+        timeOff: off,
+      };
+    },
+
+    /** Patients who missed two visits or more, ever. */
+    repeatNoShows: () =>
+      db
+        .select({ id: patient.id, name: patient.fullName, missed: count() })
+        .from(appointment)
+        .innerJoin(patient, eq(patient.id, appointment.patientId))
+        .where(and(eq(appointment.clinicId, clinicId), eq(appointment.status, "no_show")))
+        .groupBy(patient.id)
+        .having(sql`count(*) >= 2`)
+        .orderBy(desc(count())),
 
     timeOff: {
       list: () => db.select().from(timeOff).where(eq(timeOff.clinicId, clinicId)).orderBy(timeOff.startDate),

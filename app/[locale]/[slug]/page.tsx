@@ -5,9 +5,11 @@ import { Alert } from "@/components/arc/alert/alert";
 import { Button } from "@/components/arc/button/button";
 import { BookingForm } from "@/components/booking/booking-form";
 import { BookingShell } from "@/components/booking/booking-shell";
+import { FunnelBeacon } from "@/components/booking/funnel-beacon";
 import styles from "@/components/booking/booking.module.css";
 import { Link } from "@/i18n/navigation";
 import { addDaysTo, daySlots, localDate } from "@/lib/slots";
+import { sourceTagOf } from "@/server/analytics/funnel";
 import { rescheduleAppointment } from "@/server/booking/actions";
 import { bookingContext, canReschedule, managedAppointment } from "@/server/booking/queries";
 
@@ -42,6 +44,9 @@ export default async function BookingPage({ params, searchParams }: Props) {
   const format = await getFormatter();
   const tz = clinic.timezone;
   const path = `/${slug}`;
+  // A channel tag from a shared link, kept through every step so the booking is credited to it.
+  const src = sourceTagOf(one("src"));
+  const tag: Record<string, string> = src ? { src } : {};
   const nameOf = (s: (typeof services)[number]) => s.name[locale as "fr"] ?? Object.values(s.name)[0] ?? "";
   const priceOf = (s: (typeof services)[number]) =>
     s.priceMinor == null ? null : format.number(s.priceMinor / 100, { style: "currency", currency: clinic.currency });
@@ -72,11 +77,12 @@ export default async function BookingPage({ params, searchParams }: Props) {
     return (
       <BookingShell clinicName={clinic.name} href={{ pathname: path }}>
         {heading}
+        <FunnelBeacon slug={slug} reached={1} src={src} />
         <h2 className={styles.step}>{t("steps.service")}</h2>
         <ul className={styles.list}>
           {services.map((s) => (
             <li key={s.id}>
-              <Link className={styles.option} href={{ pathname: path, query: { service: s.id } }}>
+              <Link className={styles.option} href={{ pathname: path, query: { service: s.id, ...tag } }}>
                 <span>{nameOf(s)}</span>
                 <small>{[t("duration", { minutes: s.durationMinutes }), priceOf(s)].filter(Boolean).join(" · ")}</small>
               </Link>
@@ -96,7 +102,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
   const availability = await scoped.availability(practitioner.id, new Date(`${from}T00:00:00Z`), new Date(`${dates[WINDOW - 1]}T23:59:59Z`), { appointmentId: moving?.appointment.id });
   const days = dates.map((date) => ({ date, slots: daySlots(date, tz, availability, service, clinic.bookingRules, now) }));
 
-  const base = { ...(token ? { reschedule: token } : { service: service.id }), ...(from === today ? {} : { from }) };
+  const base = { ...(token ? { reschedule: token } : { service: service.id, ...tag }), ...(from === today ? {} : { from }) };
   // A time someone is only holding still opens the details step: the hold may be this visitor's own.
   const unbooked = { ...availability, busy: availability.booked };
   const time = Number(one("time"));
@@ -135,6 +141,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
     return (
       <BookingShell clinicName={clinic.name} href={here}>
         {heading}
+        {token ? null : <FunnelBeacon slug={slug} reached={3} src={src} />}
         {summary}
         <div className={styles.row}>
           <h2 className={styles.step}>{t(moving ? "reschedule.confirm" : "steps.details")}</h2>
@@ -148,7 +155,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
           </form>
         ) : (
           // Keyed by the time, so choosing another time places a fresh hold.
-          <BookingForm key={chosen} slug={slug} serviceId={service.id} startAt={chosen} />
+          <BookingForm key={chosen} slug={slug} serviceId={service.id} startAt={chosen} sourceTag={src} />
         )}
       </BookingShell>
     );
@@ -158,6 +165,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
   return (
     <BookingShell clinicName={clinic.name} href={here}>
       {heading}
+      {token ? null : <FunnelBeacon slug={slug} reached={one("service") ? 2 : 1} src={src} />}
       {summary}
       {taken}
       {token ? (
@@ -165,7 +173,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
           {t("reschedule.keep")}
         </Link>
       ) : services.length > 1 ? (
-        <Link className={styles.link} href={path}>
+        <Link className={styles.link} href={{ pathname: path, query: tag }}>
           {t("changeService")}
         </Link>
       ) : null}

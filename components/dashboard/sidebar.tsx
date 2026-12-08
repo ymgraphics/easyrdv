@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, CalendarRange, ClipboardList, Clock, ListChecks, Inbox, LogOut, MessageCircle, PenLine, Send, UserCog, Users } from "lucide-react";
+import { BarChart3, CalendarDays, CalendarRange, ClipboardList, Clock, ListChecks, Inbox, LogOut, MessageCircle, PenLine, Send, UserCog, Users } from "lucide-react";
 import { signOut } from "@/server/auth/actions";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -19,9 +19,10 @@ const ITEMS = [
   { href: "/dashboard/team", key: "team", icon: UserCog },
   { href: "/dashboard/messages", key: "messages", icon: PenLine },
   { href: "/dashboard/whatsapp", key: "whatsapp", icon: MessageCircle },
+  { href: "/dashboard/analytics", key: "analytics", icon: BarChart3, owner: true },
 ] as const;
 
-export function Sidebar({ clinicName }: { clinicName: string }) {
+export function Sidebar({ clinicName, owner }: { clinicName: string; owner: boolean }) {
   const t = useTranslations();
   const pathname = usePathname();
   const locale = useLocale();
@@ -33,7 +34,7 @@ export function Sidebar({ clinicName }: { clinicName: string }) {
       </div>
       <nav aria-label={t("nav.main")}>
         <ul className={styles.list}>
-          {ITEMS.map(({ href, key, icon: Icon }) => (
+          {ITEMS.filter((item) => owner || !("owner" in item)).map(({ href, key, icon: Icon }) => (
             <li key={href}>
               <Link href={href} className={styles.link} aria-current={pathname === href ? "page" : undefined}>
                 <Icon size={18} aria-hidden="true" />

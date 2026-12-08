@@ -49,6 +49,7 @@
     "auth:schema": "npx @better-auth/cli@latest generate --config server/auth/cli.ts --output server/db/auth-schema.ts --yes",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "cf d1 migrations apply 00000000-0000-4000-8000-000000000001 --local",
-    "test": "vitest run"
+    "test": "vitest run",
+    "seed": "curl -fsS -X POST http://localhost:${PORT:-5173}/api/dev/seed"
   }
 }

@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX `funnel_once` ON `funnel_event` (`clinic_id`,`session_hash`,`step`);

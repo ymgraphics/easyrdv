@@ -275,7 +275,11 @@ export const funnelEvent = sqliteTable("funnel_event", {
   source: text({ enum: APPOINTMENT_SOURCES }),
   sourceTag: text(),
   createdAt: createdAt(),
-}, (t) => [index("funnel_clinic").on(t.clinicId, t.createdAt)]);
+}, (t) => [
+  index("funnel_clinic").on(t.clinicId, t.createdAt),
+  // One row per visitor, step and day: a reload or the back button counts once.
+  uniqueIndex("funnel_once").on(t.clinicId, t.sessionHash, t.step),
+]);
 
 // clinicId is null for platform-level actions.
 export const auditLog = sqliteTable("audit_log", {

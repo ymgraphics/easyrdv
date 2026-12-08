@@ -9,9 +9,10 @@ import { redirect } from "@/i18n/navigation";
 import { db } from "../db/client";
 import { allow } from "../db/limit";
 import { hashToken } from "../booking/queries";
-import { clinic, organization, practitioner, service, weeklyHours, type BookingRules, LOCALES } from "../db/schema";
+import { clinic, organization, practitioner, service, weeklyHours, LOCALES } from "../db/schema";
 import { auth } from "./index";
 import { getSession } from "./session";
+import { DEFAULT_RULES } from "../setup/defaults";
 
 // Each value is a key under "auth.errors" or "auth.notices" in the translation files.
 export type FormState = { error?: string; notice?: string } | undefined;
@@ -35,17 +36,6 @@ const clinicSchema = z.object({
     .max(40)
     .refine((s) => !RESERVED.has(s)),
 });
-
-const DEFAULT_RULES: BookingRules = {
-  slotStepMinutes: 30,
-  minNoticeMinutes: 120,
-  maxAdvanceDays: 60,
-  maxPerDay: null,
-  maxActivePerPatient: 2,
-  autoConfirm: true,
-  cancelCutoffMinutes: 120,
-  rescheduleCutoffMinutes: 120,
-};
 
 export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   const input = signUpSchema.safeParse(Object.fromEntries(form));

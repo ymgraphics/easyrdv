@@ -1,7 +1,7 @@
 {
   "app": { "name": "easyrdv", "tagline": "Online appointments for doctors, with WhatsApp reminders." },
   "language": { "label": "Language", "fr": "Français", "ar": "العربية", "en": "English" },
-  "nav": { "main": "Dashboard", "today": "Today", "calendar": "Calendar", "toSend": "To send", "inbox": "Inbox", "messages": "Message texts", "whatsapp": "WhatsApp", "appointments": "Appointments", "patients": "Patients", "services": "Services", "availability": "Availability", "team": "Team", "signOut": "Sign out" },
+  "nav": { "main": "Dashboard", "today": "Today", "calendar": "Calendar", "toSend": "To send", "inbox": "Inbox", "messages": "Message texts", "whatsapp": "WhatsApp", "analytics": "Analytics", "appointments": "Appointments", "patients": "Patients", "services": "Services", "availability": "Availability", "team": "Team", "signOut": "Sign out" },
   "setup": {
     "saved": "Saved",
     "errors": {
@@ -404,5 +404,34 @@
       "whatsapp": "WhatsApp messages",
       "lastVisit": "Last visit"
     }
+  },
+  "analytics": {
+    "title": "Analytics",
+    "lead": "How your clinic is doing over the chosen period, compared with the period just before.",
+    "ownerOnly": "Only the clinic's owner can see the analytics.",
+    "filters": { "from": "From", "to": "To", "practitioner": "Practitioner", "service": "Service", "all": "All", "by": "Group by", "day": "Day", "week": "Week", "month": "Month", "apply": "Show" },
+    "presets": { "7": "Last 7 days", "30": "Last 30 days", "90": "Last 90 days", "365": "Last 12 months" },
+    "period": "{from} to {to}, compared with {beforeFrom} to {beforeTo}",
+    "change": "{value} against the period before",
+    "points": "{value} pts",
+    "none": "—",
+    "csv": "Download CSV",
+    "insight": {
+      "empty": "{day} {part}: {percent} of your opening hours are free.",
+      "noShow": "No-shows: {now} this period, against {then} the period before.",
+      "morning": "morning",
+      "afternoon": "afternoon"
+    },
+    "cards": { "booked": "Booked", "completed": "Completed", "cancelled": "Cancelled", "missed": "Missed", "noShowRate": "No-show rate", "revenue": "Revenue estimate" },
+    "revenueNote": "Completed visits multiplied by the price of their service.",
+    "volume": { "title": "Appointments over time", "booked": "Booked", "completed": "Completed", "cancelled": "Cancelled", "missed": "Missed" },
+    "reliability": { "title": "Reliability", "noShowRate": "No-show rate", "cancelledByPatient": "Cancelled by the patient", "cancelledByClinic": "Cancelled by the clinic", "late": "Late cancellations (less than 24 hours before)", "rescheduled": "Moved to another time" },
+    "patients": { "title": "Patients", "active": "Patients with a visit", "new": "New patients", "returning": "Returning patients", "repeat": "Came more than once", "repeatNoShows": "Missed two visits or more (all time)", "missedCount": "{count} missed" },
+    "demand": { "title": "Demand", "heatmap": "Visits by weekday and hour", "services": "Most requested services", "lead": "Average time between booking and visit", "leadDays": "{days} days" },
+    "capacity": { "title": "Capacity", "lead": "Time taken by visits over opening hours. Cancelled visits free their time.", "practitioner": "Per practitioner", "weekday": "Per weekday", "unfilled": "Free time", "hours": "{hours} h" },
+    "channels": { "title": "Where bookings come from", "source": "By source", "tag": "By shared link", "noTag": "No booking came from a tagged link yet. Add ?src=instagram (or facebook, poster…) to your booking link to see them here." },
+    "funnel": { "title": "Booking page", "lead": "Visitors at each step. One visitor counts once a day; no cookie is used.", "dropped": "{percent} stopped here", "steps": { "page_view": "Opened the page", "service_chosen": "Chose a service", "slot_chosen": "Chose a time", "details_entered": "Sent their details", "booked": "Booked" } },
+    "whatsapp": { "title": "WhatsApp", "sent": "Sent", "delivered": "Delivered", "read": "Read", "failed": "Failed", "automatic": "Sent automatically", "tapToSend": "Sent by hand", "confirmed": "Reminders confirmed by reply", "cancelled": "Reminders cancelled by reply", "noShowConfirmed": "No-show rate after a confirmed reminder", "noShowUnconfirmed": "No-show rate without one" },
+    "empty": "No appointment in this period."
   }
 }

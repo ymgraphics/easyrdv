@@ -11,12 +11,12 @@ type Props = { children: React.ReactNode; params: Promise<{ locale: string }> };
 export default async function DashboardLayout({ children, params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const { clinic } = await requireClinic(locale);
+  const { clinic, role } = await requireClinic(locale);
   return (
     // Dates and times across the dashboard are shown in the clinic's own timezone.
     <NextIntlClientProvider timeZone={clinic.timezone}>
       <div className={styles.shell}>
-        <Sidebar clinicName={clinic.name} />
+        <Sidebar clinicName={clinic.name} owner={role === "owner"} />
         <main className={styles.main}>{children}</main>
       </div>
     </NextIntlClientProvider>

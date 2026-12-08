@@ -1,7 +1,7 @@
 {
   "app": { "name": "easyrdv", "tagline": "Prise de rendez-vous en ligne pour médecins, avec rappels WhatsApp." },
   "language": { "label": "Langue", "fr": "Français", "ar": "العربية", "en": "English" },
-  "nav": { "main": "Tableau de bord", "today": "Aujourd'hui", "calendar": "Agenda", "toSend": "À envoyer", "inbox": "Réponses", "messages": "Textes des messages", "whatsapp": "WhatsApp", "appointments": "Rendez-vous", "patients": "Patients", "services": "Prestations", "availability": "Disponibilités", "team": "Équipe", "signOut": "Se déconnecter" },
+  "nav": { "main": "Tableau de bord", "today": "Aujourd'hui", "calendar": "Agenda", "toSend": "À envoyer", "inbox": "Réponses", "messages": "Textes des messages", "whatsapp": "WhatsApp", "analytics": "Statistiques", "appointments": "Rendez-vous", "patients": "Patients", "services": "Prestations", "availability": "Disponibilités", "team": "Équipe", "signOut": "Se déconnecter" },
   "setup": {
     "saved": "Enregistré",
     "errors": {
@@ -404,5 +404,34 @@
       "whatsapp": "Messages WhatsApp",
       "lastVisit": "Dernière visite"
     }
+  },
+  "analytics": {
+    "title": "Statistiques",
+    "lead": "L’activité du cabinet sur la période choisie, comparée à la période précédente.",
+    "ownerOnly": "Seul le titulaire du cabinet peut voir les statistiques.",
+    "filters": { "from": "Du", "to": "Au", "practitioner": "Praticien", "service": "Prestation", "all": "Tous", "by": "Regrouper par", "day": "Jour", "week": "Semaine", "month": "Mois", "apply": "Afficher" },
+    "presets": { "7": "7 derniers jours", "30": "30 derniers jours", "90": "90 derniers jours", "365": "12 derniers mois" },
+    "period": "Du {from} au {to}, comparé au {beforeFrom} – {beforeTo}",
+    "change": "{value} par rapport à la période précédente",
+    "points": "{value} pts",
+    "none": "—",
+    "csv": "Télécharger en CSV",
+    "insight": {
+      "empty": "{day} {part} : {percent} de vos heures d’ouverture sont libres.",
+      "noShow": "Absences : {now} sur cette période, contre {then} sur la précédente.",
+      "morning": "matin",
+      "afternoon": "après-midi"
+    },
+    "cards": { "booked": "Réservés", "completed": "Terminés", "cancelled": "Annulés", "missed": "Absences", "noShowRate": "Taux d’absence", "revenue": "Chiffre d’affaires estimé" },
+    "revenueNote": "Rendez-vous terminés multipliés par le prix de leur prestation.",
+    "volume": { "title": "Rendez-vous dans le temps", "booked": "Réservés", "completed": "Terminés", "cancelled": "Annulés", "missed": "Absences" },
+    "reliability": { "title": "Fiabilité", "noShowRate": "Taux d’absence", "cancelledByPatient": "Annulés par le patient", "cancelledByClinic": "Annulés par le cabinet", "late": "Annulations tardives (moins de 24 h avant)", "rescheduled": "Déplacés à un autre horaire" },
+    "patients": { "title": "Patients", "active": "Patients venus ou attendus", "new": "Nouveaux patients", "returning": "Patients déjà venus", "repeat": "Venus plus d’une fois", "repeatNoShows": "Absents deux fois ou plus (depuis le début)", "missedCount": "{count} absences" },
+    "demand": { "title": "Demande", "heatmap": "Rendez-vous par jour et par heure", "services": "Prestations les plus demandées", "lead": "Délai moyen entre la réservation et le rendez-vous", "leadDays": "{days} jours" },
+    "capacity": { "title": "Occupation", "lead": "Temps pris par les rendez-vous sur les heures d’ouverture. Un rendez-vous annulé libère son temps.", "practitioner": "Par praticien", "weekday": "Par jour de la semaine", "unfilled": "Temps libre", "hours": "{hours} h" },
+    "channels": { "title": "D’où viennent les réservations", "source": "Par origine", "tag": "Par lien partagé", "noTag": "Aucune réservation par un lien marqué pour l’instant. Ajoutez ?src=instagram (ou facebook, affiche…) à votre lien pour les voir ici." },
+    "funnel": { "title": "Page de réservation", "lead": "Visiteurs à chaque étape. Un visiteur compte une fois par jour ; aucun cookie n’est utilisé.", "dropped": "{percent} se sont arrêtés ici", "steps": { "page_view": "Ont ouvert la page", "service_chosen": "Ont choisi une prestation", "slot_chosen": "Ont choisi un horaire", "details_entered": "Ont envoyé leurs coordonnées", "booked": "Ont réservé" } },
+    "whatsapp": { "title": "WhatsApp", "sent": "Envoyés", "delivered": "Remis", "read": "Lus", "failed": "Échecs", "automatic": "Envoyés automatiquement", "tapToSend": "Envoyés à la main", "confirmed": "Rappels confirmés par réponse", "cancelled": "Rappels annulés par réponse", "noShowConfirmed": "Taux d’absence après un rappel confirmé", "noShowUnconfirmed": "Taux d’absence sans confirmation" },
+    "empty": "Aucun rendez-vous sur cette période."
   }
 }

@@ -8,7 +8,7 @@ import { Input } from "@/components/arc/input/input";
 import { bookAppointment, holdSlot } from "@/server/booking/actions";
 import styles from "./booking.module.css";
 
-export function BookingForm({ slug, serviceId, startAt }: { slug: string; serviceId: string; startAt: number }) {
+export function BookingForm({ slug, serviceId, startAt, sourceTag }: { slug: string; serviceId: string; startAt: number; sourceTag?: string }) {
   const t = useTranslations("booking");
   const [state, submit, pending] = useActionState(bookAppointment, undefined);
 
@@ -35,6 +35,7 @@ export function BookingForm({ slug, serviceId, startAt }: { slug: string; servic
       <input type="hidden" name="serviceId" value={serviceId} />
       <input type="hidden" name="startAt" value={startAt} />
       <input type="hidden" name="holdToken" value={hold?.token ?? ""} />
+      {sourceTag ? <input type="hidden" name="src" value={sourceTag} /> : null}
       {state?.error ? <Alert tone="danger" title={t(`errors.${state.error}`)} /> : null}
       <p className={styles.muted} role="status">
         {hold?.token ? t("held") : hold ? t("notHeld") : null}

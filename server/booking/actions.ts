@@ -6,6 +6,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { redirect } from "@/i18n/navigation";
 import { daySlots, localDate } from "@/lib/slots";
+import { recordStep, sourceTagOf } from "../analytics/funnel";
 import { BookingError } from "../db/scoped";
 import type { LOCALES } from "../db/schema";
 import { env } from "cloudflare:workers";
@@ -29,6 +30,7 @@ const bookingSchema = z.object({
   // Honeypot: hidden from people, so only a script fills it.
   website: z.string().max(0).optional(),
   holdToken: z.union([z.literal(""), z.string().uuid()]).optional(),
+  src: z.string().max(32).optional(),
 });
 
 export async function bookAppointment(_: BookingState, form: FormData): Promise<BookingState> {
@@ -44,6 +46,8 @@ export async function bookAppointment(_: BookingState, form: FormData): Promise<
   const service = ctx?.services.find((s) => s.id === input.data.serviceId);
   if (!ctx || !service || !ctx.practitioner) return fail("failed");
   const { clinic, scoped, practitioner } = ctx;
+  const sourceTag = sourceTagOf(input.data.src);
+  await recordStep(clinic.id, "details_entered", sourceTag);
 
   // shortcut: numbers typed without a country code are read as Moroccan, add a country picker
   // (and a clinic country setting) when a clinic outside Morocco signs up
@@ -71,6 +75,7 @@ export async function bookAppointment(_: BookingState, form: FormData): Promise<
       startAt: new Date(start),
       status: clinic.bookingRules.autoConfirm && !service.needsApproval ? "confirmed" : "pending",
       source: "public_link",
+      sourceTag,
       firstVisit: !!input.data.firstVisit,
       ...stored,
       holdToken,
@@ -81,6 +86,7 @@ export async function bookAppointment(_: BookingState, form: FormData): Promise<
   }
   const t = await getTranslations("booking");
   await scoped.patients.recordConsent(patient.id, !!input.data.whatsapp, t("consent.whatsapp"));
+  await recordStep(clinic.id, "booked", sourceTag);
   await scoped.notifications.booked(booked);
   return redirect({ href: `/${clinic.slug}/manage/${token}`, locale });
 }
