@@ -7,6 +7,9 @@ export type AppointmentSource = (typeof APPOINTMENT_SOURCES)[number];
 export type AppointmentView = {
   id: string;
   startAt: number;
+  /** The start, already written in the clinic's timezone and the reader's language. */
+  time: string;
+  when: string;
   patient: string;
   phone: string;
   service: string;
@@ -24,6 +27,7 @@ export type PatientView = {
   noShows: number;
   whatsappConsent: boolean;
   lastVisitAt: number | null;
+  lastVisit: string | null;
 };
 
 /** The status changes the clinic may make by hand. Anything else is refused on the server. */

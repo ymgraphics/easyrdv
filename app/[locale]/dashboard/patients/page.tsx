@@ -9,5 +9,5 @@ export default async function PatientsPage({ params }: { params: Promise<{ local
   const { locale } = await params;
   setRequestLocale(locale);
   const { clinic } = await requireClinic(locale);
-  return <PatientsTable patients={await patientList(clinic.id)} />;
+  return <PatientsTable patients={await patientList(clinic, locale)} />;
 }

@@ -67,7 +67,7 @@ export default async function CalendarPage({ params, searchParams }: Props) {
                 <ul className={styles.visits}>
                   {mine.map((a) => (
                     <li key={a.id} className={styles.visit}>
-                      <time dateTime={new Date(a.startAt).toISOString()}>{format.dateTime(a.startAt, { hour: "2-digit", minute: "2-digit", timeZone: clinic.timezone })}</time>
+                      <time dateTime={new Date(a.startAt).toISOString()}>{a.time}</time>
                       <Link href={`/dashboard/appointments/${a.id}`}>{a.patient}</Link>
                       <span>{a.service}</span>
                       <StatusBadge status={a.status} />

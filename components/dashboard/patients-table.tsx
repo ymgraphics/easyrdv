@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Avatar } from "@/components/arc/avatar/avatar";
 import { Badge } from "@/components/arc/badge/badge";
 import { SearchField } from "@/components/arc/search-field/search-field";
@@ -13,7 +13,6 @@ type Row = PatientView & Record<string, unknown>;
 
 export function PatientsTable({ patients }: { patients: PatientView[] }) {
   const t = useTranslations();
-  const format = useFormatter();
   const [query, setQuery] = useState("");
   const needle = query.trim().toLowerCase();
   const rows = (patients as Row[]).filter((p) => !needle || p.name.toLowerCase().includes(needle) || p.phone.includes(needle));
@@ -43,7 +42,7 @@ export function PatientsTable({ patients }: { patients: PatientView[] }) {
       label: t("patients.columns.lastVisit"),
       sortable: true,
       numeric: false,
-      render: (value) => (value ? format.dateTime(new Date(value as number), { dateStyle: "medium" }) : t("patients.never")),
+      render: (_, row) => row.lastVisit ?? t("patients.never"),
     },
   ];
 

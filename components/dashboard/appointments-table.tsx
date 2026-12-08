@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { SearchField } from "@/components/arc/search-field/search-field";
 import { SortableDataTable, type DataColumn } from "@/components/arc/sortable-data-table/sortable-data-table";
 import type { AppointmentStatus, AppointmentView } from "@/lib/views";
@@ -13,7 +13,6 @@ type Row = AppointmentView & Record<string, unknown>;
 
 export function AppointmentsTable({ appointments }: { appointments: AppointmentView[] }) {
   const t = useTranslations();
-  const format = useFormatter();
   const [query, setQuery] = useState("");
   const needle = query.trim().toLowerCase();
   const rows = (appointments as Row[]).filter((a) => !needle || a.patient.toLowerCase().includes(needle) || a.phone.includes(needle));
@@ -24,7 +23,7 @@ export function AppointmentsTable({ appointments }: { appointments: AppointmentV
       label: t("appointments.columns.when"),
       sortable: true,
       numeric: false,
-      render: (value) => format.dateTime(new Date(value as number), { dateStyle: "medium", timeStyle: "short" }),
+      render: (_, row) => row.when,
     },
     {
       key: "patient",

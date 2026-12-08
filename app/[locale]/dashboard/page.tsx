@@ -10,5 +10,6 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
   setRequestLocale(locale);
   const { clinic } = await requireClinic(locale);
   const now = new Date();
-  return <TodayBoard appointments={await todayAppointments(clinic, locale, now)} now={now.getTime()} canAddSamples={import.meta.env.DEV} />;
+  const { today, appointments } = await todayAppointments(clinic, locale, now);
+  return <TodayBoard appointments={appointments} today={today} now={now.getTime()} canAddSamples={import.meta.env.DEV} />;
 }

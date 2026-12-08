@@ -14,7 +14,7 @@ export default async function AppointmentsPage({ params }: { params: Promise<{ l
   const t = await getTranslations("newAppointment");
   return (
     <>
-      <AppointmentsTable appointments={await recentAppointments(clinic.id, locale)} />
+      <AppointmentsTable appointments={await recentAppointments(clinic, locale)} />
       <Link className={styles.link} href="/dashboard/appointments/new">
         {t("open")}
       </Link>

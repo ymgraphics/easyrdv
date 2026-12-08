@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import { Phone } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Avatar } from "@/components/arc/avatar/avatar";
 import { Badge } from "@/components/arc/badge/badge";
 import { Button } from "@/components/arc/button/button";
@@ -17,11 +17,10 @@ import styles from "./today.module.css";
 const WAITING_FOR_VISIT: AppointmentStatus[] = ["pending", "confirmed"];
 const BOOKED: AppointmentStatus[] = ["pending", "confirmed", "checked_in", "completed", "no_show"];
 
-type Props = { appointments: AppointmentView[]; now: number; canAddSamples: boolean };
+type Props = { appointments: AppointmentView[]; today: string; now: number; canAddSamples: boolean };
 
-export function TodayBoard({ appointments: rows, now, canAddSamples }: Props) {
+export function TodayBoard({ appointments: rows, today, now, canAddSamples }: Props) {
   const t = useTranslations("today");
-  const format = useFormatter();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const run = (work: () => Promise<unknown>) =>
@@ -30,7 +29,6 @@ export function TodayBoard({ appointments: rows, now, canAddSamples }: Props) {
       router.refresh();
     });
   const count = (...statuses: AppointmentStatus[]) => rows.filter((a) => statuses.includes(a.status)).length;
-  const time = (ms: number) => format.dateTime(new Date(ms), { hour: "2-digit", minute: "2-digit" });
 
   // Whoever is already in the waiting room comes first, then the next visit still to come.
   const next = rows.find((a) => a.status === "checked_in") ?? rows.find((a) => WAITING_FOR_VISIT.includes(a.status));
@@ -54,7 +52,7 @@ export function TodayBoard({ appointments: rows, now, canAddSamples }: Props) {
     <>
       <header className={styles.head}>
         <h1 className={styles.title}>{t("title")}</h1>
-        <p className={styles.sub}>{format.dateTime(new Date(now), { dateStyle: "full" })}</p>
+        <p className={styles.sub}>{today}</p>
       </header>
 
       {rows.length === 0 ? (
@@ -90,7 +88,7 @@ export function TodayBoard({ appointments: rows, now, canAddSamples }: Props) {
                   {rows.map((a) => (
                     <li key={a.id} className={styles.row} data-done={!WAITING_FOR_VISIT.includes(a.status) && a.status !== "checked_in"}>
                       <time className={styles.time} dateTime={new Date(a.startAt).toISOString()}>
-                        {time(a.startAt)}
+                        {a.time}
                       </time>
                       <div className={styles.patient}>
                         <Avatar name={a.patient} size="md" />
@@ -117,7 +115,7 @@ export function TodayBoard({ appointments: rows, now, canAddSamples }: Props) {
                 {next ? (
                   <div className={styles.next}>
                     <time className={styles.nextTime} dateTime={new Date(next.startAt).toISOString()}>
-                      {time(next.startAt)}
+                      {next.time}
                     </time>
                     <div className={styles.patient}>
                       <Avatar name={next.patient} size="lg" />
