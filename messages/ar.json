@@ -1,7 +1,7 @@
 {
   "app": { "name": "easyrdv", "tagline": "حجز المواعيد عبر الإنترنت للأطباء، مع تذكيرات واتساب." },
   "language": { "label": "اللغة", "fr": "Français", "ar": "العربية", "en": "English" },
-  "nav": { "main": "لوحة التحكم", "today": "اليوم", "appointments": "المواعيد", "patients": "المرضى", "services": "الخدمات", "availability": "أوقات العمل", "signOut": "تسجيل الخروج" },
+  "nav": { "main": "لوحة التحكم", "today": "اليوم", "calendar": "التقويم", "appointments": "المواعيد", "patients": "المرضى", "services": "الخدمات", "availability": "أوقات العمل", "signOut": "تسجيل الخروج" },
   "setup": {
     "saved": "تم الحفظ",
     "errors": {
@@ -217,6 +217,7 @@
     "next": { "title": "المريض التالي", "firstVisit": "أول زيارة", "none": "لا أحد ينتظر ولم تبق أي استشارة اليوم." },
     "actions": { "checkIn": "تسجيل الحضور", "complete": "إنهاء", "noShow": "لم يحضر", "call": "اتصال" }
   },
+  "calendar": { "title": "التقويم", "weeks": "تغيير الأسبوع", "previous": "الأسبوع السابق", "next": "الأسبوع التالي", "thisWeek": "هذا الأسبوع", "empty": "لا مواعيد" },
   "appointments": {
     "title": "المواعيد",
     "search": "ابحث باسم المريض أو هاتفه",

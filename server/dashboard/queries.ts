@@ -27,3 +27,10 @@ export async function recentAppointments(clinicId: string, locale: string) {
 export async function patientList(clinicId: string): Promise<PatientView[]> {
   return (await clinicDb(db, clinicId).patients.list()).map((p) => ({ ...p, whatsappConsent: !!p.whatsappConsent }));
 }
+
+/** Seven days of appointments starting at `monday` (YYYY-MM-DD), in the clinic's own timezone. */
+export async function weekAppointments(clinic: { id: string; timezone: string }, locale: string, monday: string) {
+  const [y, m, d] = monday.split("-").map(Number);
+  const from = new TZDate(y, m - 1, d, clinic.timezone);
+  return (await clinicDb(db, clinic.id).appointments.between(from, addDays(from, 7))).map(toView(locale));
+}

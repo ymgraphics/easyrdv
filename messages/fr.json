@@ -1,7 +1,7 @@
 {
   "app": { "name": "easyrdv", "tagline": "Prise de rendez-vous en ligne pour médecins, avec rappels WhatsApp." },
   "language": { "label": "Langue", "fr": "Français", "ar": "العربية", "en": "English" },
-  "nav": { "main": "Tableau de bord", "today": "Aujourd'hui", "appointments": "Rendez-vous", "patients": "Patients", "services": "Prestations", "availability": "Disponibilités", "signOut": "Se déconnecter" },
+  "nav": { "main": "Tableau de bord", "today": "Aujourd'hui", "calendar": "Agenda", "appointments": "Rendez-vous", "patients": "Patients", "services": "Prestations", "availability": "Disponibilités", "signOut": "Se déconnecter" },
   "setup": {
     "saved": "Enregistré",
     "errors": {
@@ -217,6 +217,7 @@
     "next": { "title": "Prochain patient", "firstVisit": "Première visite", "none": "Personne n'attend et il ne reste aucune consultation aujourd'hui." },
     "actions": { "checkIn": "Marquer arrivé", "complete": "Terminer", "noShow": "Absent", "call": "Appeler" }
   },
+  "calendar": { "title": "Agenda", "weeks": "Changer de semaine", "previous": "Semaine précédente", "next": "Semaine suivante", "thisWeek": "Cette semaine", "empty": "Aucun rendez-vous" },
   "appointments": {
     "title": "Rendez-vous",
     "search": "Rechercher par nom ou téléphone du patient",
