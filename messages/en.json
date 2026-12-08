@@ -1,7 +1,7 @@
 {
   "app": { "name": "easyrdv", "tagline": "Online appointments for doctors, with WhatsApp reminders." },
   "language": { "label": "Language", "fr": "Français", "ar": "العربية", "en": "English" },
-  "nav": { "main": "Dashboard", "today": "Today", "calendar": "Calendar", "toSend": "To send", "appointments": "Appointments", "patients": "Patients", "services": "Services", "availability": "Availability", "team": "Team", "signOut": "Sign out" },
+  "nav": { "main": "Dashboard", "today": "Today", "calendar": "Calendar", "toSend": "To send", "whatsapp": "WhatsApp", "appointments": "Appointments", "patients": "Patients", "services": "Services", "availability": "Availability", "team": "Team", "signOut": "Sign out" },
   "setup": {
     "saved": "Saved",
     "errors": {
@@ -14,6 +14,8 @@
       "statusRefused": "This change is no longer possible. Reload the page to see the current status.",
       "forbidden": "Your role cannot change these settings. Ask the clinic owner.",
       "notFound": "This item no longer exists. Reload the page.",
+      "notAllowed": "Only the clinic's owner can do this.",
+      "riskNeeded": "Tick the box to confirm that you understand the risk.",
       "invalidService": "Enter a name, a duration from 5 to 480 minutes in steps of 5, and a price of 0 or more.",
       "serviceInUse": "This service has appointments, so it cannot be removed. Untick online booking to hide it from patients.",
       "invalidHours": "Check the hours: each range needs a start and a later end, in steps of 5 minutes, and the second range must start after the first ends.",
@@ -127,6 +129,10 @@
     "reset": {
       "subject": "Choose a new password for easyrdv",
       "body": "Hello,\n\nOpen this link to choose a new password for your easyrdv account. It works for 1 hour:\n\n{url}\n\nIf you did not ask for this, ignore this email. Your password stays the same."
+    },
+    "whatsappDown": {
+      "subject": "Automatic WhatsApp sending stopped for your clinic",
+      "body": "Hello,\n\nThe link between easyrdv and your clinic's WhatsApp number ended. Nothing is sent automatically any more: messages now wait on the To send screen, where you can send each one in one tap.\n\nTo see what happened and link the number again, open:\n\n{url}"
     },
     "invite": {
       "subject": "You are invited to a clinic on easyrdv",
@@ -283,12 +289,62 @@
     "sent": "Mark as sent",
     "skip": "Do not send",
     "skipQuestion": "Remove this message without sending it?",
+    "failed": "Automatic sending did not work for this message. Send it yourself, or call the patient.",
+    "notOnWhatsapp": "This number does not seem to have WhatsApp. Call the patient.",
     "kinds": {
       "appointment_confirmed": "Booking confirmation",
       "appointment_received": "Request received",
       "appointment_reminder": "Reminder, one day before",
       "appointment_rescheduled": "New time",
       "appointment_cancelled": "Cancellation"
+    }
+  },
+  "whatsappLink": {
+    "title": "WhatsApp",
+    "lead": "Send confirmations and reminders automatically from your clinic's own WhatsApp number.",
+    "ownerOnly": "Only the clinic's owner can link a number.",
+    "start": {
+      "title": "Automatic sending is off",
+      "text": "Today each message waits on the To send screen until someone presses Send. Link your clinic's WhatsApp number and the messages leave on their own.",
+      "submit": "Link a number"
+    },
+    "risk": {
+      "title": "WhatsApp can ban a number that sends automatic messages",
+      "text": "This way of sending is free but not official, and it goes against WhatsApp's rules. The protections below lower the risk. They do not remove it.",
+      "sim": "Use a SIM card kept for the clinic, never a personal number.",
+      "consent": "Messages go only to patients who booked and ticked the WhatsApp box, one at a time, 150 a day at most.",
+      "fallback": "If the link ends, messages wait on the To send screen and you get an email.",
+      "accept": "I understand that this number can be banned by WhatsApp"
+    },
+    "linking": {
+      "title": "Link your number",
+      "preparing": "Preparing the code. This takes a few seconds.",
+      "step1": "On the clinic's phone, open WhatsApp.",
+      "step2": "Open Settings, then Linked devices, then Link a device.",
+      "step3": "Point the phone at this code.",
+      "code": "Code to scan with WhatsApp",
+      "cancel": "Cancel"
+    },
+    "connected": {
+      "title": "Automatic sending is on",
+      "text": "Confirmations, new times, cancellations and reminders are sent from this number. Reminders wait until 8:00 when they fall in the night.",
+      "number": "Number",
+      "today": "Sent today",
+      "count": "{sent} of {limit}"
+    },
+    "unlink": "Stop automatic sending",
+    "unlinkQuestion": "Stop automatic sending? Messages will wait on the To send screen again.",
+    "senderOff": {
+      "title": "The sending program is not answering",
+      "text": "Messages wait on the To send screen until it runs again. Ask the person who installed easyrdv to check the WhatsApp gateway."
+    },
+    "disconnected": {
+      "title": "The link to your WhatsApp number ended",
+      "text": "Messages wait on the To send screen. Link the number again to send automatically."
+    },
+    "banned": {
+      "title": "WhatsApp blocked this number",
+      "text": "Messages wait on the To send screen. Do not link this number again before it works normally in WhatsApp on the phone."
     }
   },
   "whatsapp": {

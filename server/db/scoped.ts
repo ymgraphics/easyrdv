@@ -1,10 +1,13 @@
 // The one data-access layer for clinic-owned rows. Every query here filters by clinic_id, and
 // every write checks that the ids it is given belong to the same clinic. D1 has no row-level
 // security, so this file plus tests/isolation.test.ts is what keeps clinics apart.
-import { and, count, desc, eq, gt, gte, inArray, isNull, lt, or, sql } from "drizzle-orm";
+import { TZDate } from "@date-fns/tz";
+import { and, count, desc, eq, gt, gte, inArray, isNull, lt, notExists, or, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
+import { alias } from "drizzle-orm/sqlite-core";
+import { localDate } from "@/lib/slots";
 import * as schema from "./schema";
-import { ACTIVE_STATUSES, appointment, appointmentEvent, appointmentSlot, notificationMessage, patient, practitioner, service, timeOff, weeklyHours, whatsappConsent } from "./schema";
+import { ACTIVE_STATUSES, appointment, appointmentEvent, appointmentSlot, notificationMessage, patient, practitioner, service, timeOff, weeklyHours, whatsappConsent, whatsappSession } from "./schema";
 
 export type Db = DrizzleD1Database<typeof schema>;
 export type AppointmentStatus = (typeof schema.APPOINTMENT_STATUSES)[number];
@@ -392,6 +395,7 @@ export function clinicDb(db: Db, clinicId: string) {
               id: notificationMessage.id,
               templateKey: notificationMessage.templateKey,
               locale: notificationMessage.locale,
+              errorCode: notificationMessage.errorCode,
               appointmentId: appointment.id,
               startAt: appointment.startAt,
               patient: patient.fullName,
@@ -416,6 +420,19 @@ export function clinicDb(db: Db, clinicId: string) {
         },
       };
     })(),
+
+    whatsapp: {
+      session: async () => (await db.select().from(whatsappSession).where(eq(whatsappSession.clinicId, clinicId)))[0],
+      /** The owner accepted the risk and asked to link a number. The gateway picks this up on its next round. */
+      requestLink: (userId: string, now = new Date()) =>
+        db
+          .insert(whatsappSession)
+          .values({ clinicId, connectionStatus: "linking", riskAcknowledgedAt: now, riskAcknowledgedBy: userId })
+          .onConflictDoUpdate({ target: whatsappSession.clinicId, set: { connectionStatus: "linking", linkQr: null, riskAcknowledgedAt: now, riskAcknowledgedBy: userId } }),
+      /** Back to tap to send. The gateway logs the number out on its next round. */
+      unlink: () =>
+        db.update(whatsappSession).set({ connectionStatus: "unlinked", sendingMode: "tap_to_send", linkQr: null, linkedNumber: null }).where(eq(whatsappSession.clinicId, clinicId)),
+    },
 
     timeOff: {
       list: () => db.select().from(timeOff).where(eq(timeOff.clinicId, clinicId)).orderBy(timeOff.startDate),
@@ -484,3 +501,161 @@ export function clinicDb(db: Db, clinicId: string) {
 }
 
 export type ClinicDb = ReturnType<typeof clinicDb>;
+
+export type GatewayReport = { clinicId: string; status: "starting" | "linking" | "connected" | "disconnected" | "banned"; qr?: string; number?: string };
+export type GatewayResult = { id: string; clinicId: string; ok: boolean; gatewayMessageId?: string; error?: "not_on_whatsapp" | "send_failed" };
+
+/**
+ * For the WhatsApp gateway only. It serves every clinic, so this is the one place where queries
+ * are not limited to a single clinic. Nothing a signed-in person does may call it.
+ */
+export function gatewayDb(db: Db) {
+  const MINUTE = 60_000;
+  const linked = whatsappSession.connectionStatus;
+  return {
+    /** Stores what the gateway saw. Returns the clinics whose working link just ended. */
+    async report(sessions: GatewayReport[], now = new Date()) {
+      const lost: string[] = [];
+      for (const s of sessions) {
+        const [row] = await db.select({ status: linked }).from(whatsappSession).where(eq(whatsappSession.clinicId, s.clinicId));
+        if (!row || (row.status !== "linking" && row.status !== "connected")) continue; // nobody asked for this link
+        const set = (values: Partial<typeof whatsappSession.$inferInsert>) =>
+          db.update(whatsappSession).set({ lastSeenAt: now, ...values }).where(eq(whatsappSession.clinicId, s.clinicId));
+        if (s.status === "connected") await set({ connectionStatus: "connected", sendingMode: "linked", linkedNumber: s.number ?? null, linkQr: null });
+        else if (s.status === "starting") await set({});
+        else if (row.status === "linking") await set(s.status === "linking" ? { linkQr: s.qr ?? null } : { connectionStatus: "unlinked", linkQr: null });
+        else {
+          // A working link ended (logout, ban) or asks for a new scan: the clinic is back to tap to send.
+          await set({ connectionStatus: s.status === "banned" ? "banned" : "disconnected", sendingMode: "tap_to_send", linkQr: null });
+          lost.push(s.clinicId);
+        }
+      }
+      return lost;
+    },
+
+    /** The clinics the gateway should keep a session for. A code nobody scanned for 10 minutes is dropped. */
+    async wanted(now = new Date()) {
+      await db
+        .update(whatsappSession)
+        .set({ connectionStatus: "unlinked", linkQr: null })
+        .where(and(eq(linked, "linking"), lt(whatsappSession.riskAcknowledgedAt, new Date(now.getTime() - 10 * MINUTE))));
+      return (await db.select({ clinicId: whatsappSession.clinicId }).from(whatsappSession).where(inArray(linked, ["linking", "connected"]))).map((r) => r.clinicId);
+    },
+
+    /** After a gateway restart, what it was holding goes back to the queue. */
+    release: () => db.update(notificationMessage).set({ status: "to_send" }).where(eq(notificationMessage.status, "sending")),
+
+    /**
+     * Hands the gateway at most one due message per connected clinic, so a clinic never sends two
+     * at once. Holds reminders during quiet hours (21:00 to 08:00, clinic time), stops at the
+     * clinic's daily limit, and drops a message when the patient has withdrawn consent since.
+     */
+    async claim(clinicIds: string[], now = new Date()) {
+      // shortcut: 80 clinics per round (D1 allows 100 values per query), page through them when a gateway serves more
+      const ids = clinicIds.slice(0, 80);
+      if (!ids.length) return [];
+      const busy = alias(notificationMessage, "busy");
+      const rows = await db
+        .select({
+          id: notificationMessage.id,
+          clinicId: notificationMessage.clinicId,
+          patientId: appointment.patientId,
+          templateKey: notificationMessage.templateKey,
+          locale: notificationMessage.locale,
+          startAt: appointment.startAt,
+          patient: patient.fullName,
+          phone: patient.phone,
+          practitioner: practitioner.displayName,
+          clinic: schema.clinic.name,
+          timezone: schema.clinic.timezone,
+          dailyLimit: whatsappSession.dailyLimit,
+          sentToday: whatsappSession.sentToday,
+          sentTodayDate: whatsappSession.sentTodayDate,
+        })
+        .from(notificationMessage)
+        .innerJoin(appointment, eq(appointment.id, notificationMessage.appointmentId))
+        .innerJoin(patient, eq(patient.id, appointment.patientId))
+        .innerJoin(practitioner, eq(practitioner.id, appointment.practitionerId))
+        .innerJoin(schema.clinic, eq(schema.clinic.id, notificationMessage.clinicId))
+        .innerJoin(whatsappSession, eq(whatsappSession.clinicId, notificationMessage.clinicId))
+        .where(
+          and(
+            inArray(notificationMessage.clinicId, ids),
+            eq(linked, "connected"),
+            eq(notificationMessage.channel, "whatsapp"),
+            eq(notificationMessage.status, "to_send"),
+            lt(notificationMessage.attempts, 3),
+            lt(notificationMessage.dueAt, new Date(now.getTime() + 1)),
+            notExists(db.select({ id: busy.id }).from(busy).where(and(eq(busy.clinicId, notificationMessage.clinicId), eq(busy.status, "sending")))),
+          ),
+        )
+        .orderBy(notificationMessage.dueAt)
+        .limit(80);
+
+      const claimed: typeof rows = [];
+      const served = new Set<string>();
+      for (const m of rows) {
+        if (served.has(m.clinicId)) continue;
+        const hour = new TZDate(now.getTime(), m.timezone).getHours();
+        if (m.templateKey === "appointment_reminder" && (hour >= 21 || hour < 8)) continue;
+        if (m.sentTodayDate === localDate(now.getTime(), m.timezone) && m.sentToday >= m.dailyLimit) continue;
+        const mine = and(eq(notificationMessage.id, m.id), eq(notificationMessage.status, "to_send"));
+        const [consent] = await db
+          .select({ optedIn: whatsappConsent.optedIn })
+          .from(whatsappConsent)
+          .where(and(eq(whatsappConsent.patientId, m.patientId), eq(whatsappConsent.clinicId, m.clinicId)))
+          .orderBy(desc(whatsappConsent.createdAt), desc(sql`rowid`))
+          .limit(1);
+        if (!consent?.optedIn) {
+          await db.update(notificationMessage).set({ status: "cancelled" }).where(mine);
+          continue;
+        }
+        const taken = await db.update(notificationMessage).set({ status: "sending", attempts: sql`${notificationMessage.attempts} + 1` }).where(mine).returning({ id: notificationMessage.id });
+        if (taken.length) claimed.push(m);
+        served.add(m.clinicId);
+      }
+      return claimed;
+    },
+
+    /**
+     * What happened to a message the gateway was given. A failed one goes back to the "To send"
+     * screen: a number without WhatsApp at once and for good, any other failure after two more
+     * automatic tries, 5 and 10 minutes later.
+     */
+    async settle(r: GatewayResult, now = new Date()) {
+      const mine = and(eq(notificationMessage.id, r.id), eq(notificationMessage.clinicId, r.clinicId), eq(notificationMessage.status, "sending"));
+      if (!r.ok) {
+        const [row] = await db.select({ attempts: notificationMessage.attempts }).from(notificationMessage).where(mine);
+        if (!row) return;
+        const final = r.error === "not_on_whatsapp";
+        await db
+          .update(notificationMessage)
+          .set({ status: "to_send", errorCode: r.error ?? "send_failed", attempts: final ? 3 : row.attempts, ...(final ? {} : { dueAt: new Date(now.getTime() + row.attempts * 5 * MINUTE) }) })
+          .where(mine);
+        return;
+      }
+      const sent = await db
+        .update(notificationMessage)
+        .set({ status: "sent", sendingMode: "linked", sentAt: now, gatewayMessageId: r.gatewayMessageId ?? null, errorCode: null })
+        .where(mine)
+        .returning({ id: notificationMessage.id });
+      if (!sent.length) return;
+      const [{ timezone }] = await db.select({ timezone: schema.clinic.timezone }).from(schema.clinic).where(eq(schema.clinic.id, r.clinicId));
+      const today = localDate(now.getTime(), timezone);
+      await db
+        .update(whatsappSession)
+        .set({ sentToday: sql`case when ${whatsappSession.sentTodayDate} = ${today} then ${whatsappSession.sentToday} + 1 else 1 end`, sentTodayDate: today })
+        .where(eq(whatsappSession.clinicId, r.clinicId));
+    },
+
+    /** Who to warn when a clinic's link ends. */
+    ownerEmails: async (clinicId: string) =>
+      (
+        await db
+          .select({ email: schema.user.email })
+          .from(schema.member)
+          .innerJoin(schema.user, eq(schema.user.id, schema.member.userId))
+          .where(and(eq(schema.member.organizationId, clinicId), eq(schema.member.role, "owner")))
+      ).map((r) => r.email),
+  };
+}

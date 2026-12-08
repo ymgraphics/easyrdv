@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 
-export type Mail = { to: string; template: "verify" | "invite" | "reset"; url: string };
+export type Mail = { to: string; template: "verify" | "invite" | "reset" | "whatsappDown"; url: string };
 
 // Sends through Cloudflare Email Service, in the language of the page the person is on.
 export async function sendEmail({ to, template, url }: Mail) {

@@ -1,0 +1,16 @@
+{
+  "name": "easyrdv-whatsapp-gateway",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/main.ts",
+    "test": "node --test src/selfcheck.ts"
+  },
+  "dependencies": {
+    "baileys": "7.1.1"
+  }
+}

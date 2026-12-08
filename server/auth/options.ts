@@ -17,7 +17,7 @@ export const roles = {
 };
 export type ClinicRole = keyof typeof roles;
 
-type Mail = { to: string; template: "verify" | "invite" | "reset"; url: string };
+type Mail = { to: string; template: "verify" | "invite" | "reset" | "whatsappDown"; url: string };
 
 export function authOptions(sendEmail: (mail: Mail) => Promise<void>) {
   return {

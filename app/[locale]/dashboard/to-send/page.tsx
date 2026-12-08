@@ -1,4 +1,3 @@
-import { createFormatter } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ActionForm } from "@/components/dashboard/action-form";
 import styles from "@/components/dashboard/setup.module.css";
@@ -6,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { requireClinic } from "@/server/auth/session";
 import { db } from "@/server/db/client";
 import { clinicDb, type MessageKey } from "@/server/db/scoped";
+import { messageBody } from "@/server/notifications/render";
 import { settleMessage } from "@/server/notifications/actions";
 
 export const dynamic = "force-dynamic";
@@ -22,15 +22,7 @@ export default async function ToSendPage({ params }: { params: Promise<{ locale:
   // Each message is written in the patient's own language, not the dashboard's.
   const cards = await Promise.all(
     due.map(async (m) => {
-      const text = await getTranslations({ locale: m.locale, namespace: "whatsapp.templates" });
-      const format = createFormatter({ locale: m.locale, timeZone: clinic.timezone });
-      const body = text(m.templateKey as MessageKey, {
-        name: m.patient.split(" ")[0],
-        clinic: clinic.name,
-        practitioner: m.practitioner,
-        date: format.dateTime(m.startAt, { weekday: "long", day: "numeric", month: "long" }),
-        time: format.dateTime(m.startAt, { hour: "2-digit", minute: "2-digit" }),
-      });
+      const body = await messageBody(m, clinic);
       return { ...m, body, href: `https://wa.me/${m.phone.replace(/\D/g, "")}?text=${encodeURIComponent(body)}` };
     }),
   );
@@ -54,6 +46,7 @@ export default async function ToSendPage({ params }: { params: Promise<{ locale:
               <p className={styles.message} lang={m.locale} dir="auto">
                 {m.body}
               </p>
+              {m.errorCode ? <p className={styles.muted}>{t(m.errorCode === "not_on_whatsapp" ? "notOnWhatsapp" : "failed")}</p> : null}
               <a className={styles.whatsapp} href={m.href} target="_blank" rel="noopener noreferrer">
                 {t("open")}
               </a>

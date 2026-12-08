@@ -287,3 +287,26 @@
   font-weight: 600;
   text-decoration: none;
 }
+
+/* Numbered steps and short lists inside a card. */
+.steps {
+  margin: 0;
+  padding-inline-start: 20px;
+  display: grid;
+  gap: 6px;
+  font-size: var(--text-sm);
+}
+
+/* The code to scan. Always dark on white, whatever the theme, so a phone camera reads it. */
+.qr {
+  inline-size: min(260px, 100%);
+  padding: 12px;
+  border-radius: var(--radius-control);
+  background: #fff;
+}
+
+.qr svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}

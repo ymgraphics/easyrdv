@@ -1,0 +1,1 @@
+ALTER TABLE `whatsapp_session` ADD `link_qr` text;

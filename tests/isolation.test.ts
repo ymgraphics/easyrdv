@@ -1,10 +1,11 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { createClient } from "@libsql/client";
+import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/libsql";
 import { beforeEach, describe, expect, it } from "vitest";
 import * as schema from "@/server/db/schema";
 import { allow } from "@/server/db/limit";
-import { BookingError, clinicDb, type ClinicDb, type Db } from "@/server/db/scoped";
+import { BookingError, clinicDb, gatewayDb, type ClinicDb, type Db } from "@/server/db/scoped";
 
 // The same SQL migrations that run on D1, applied to an in-memory SQLite database.
 async function freshDb() {
@@ -40,7 +41,7 @@ async function makeClinic(db: Db, slug: string) {
   const scoped = clinicDb(db, id);
   const serviceId = await scoped.services.create({ name: { fr: "Consultation" }, durationMinutes: 30 });
   const patientId = await scoped.patients.create({ fullName: `Patient ${slug}`, phone: "+212600000001" });
-  return { scoped, practitionerId: doctor.id, serviceId, patientId };
+  return { id, scoped, practitionerId: doctor.id, serviceId, patientId };
 }
 
 type Clinic = Awaited<ReturnType<typeof makeClinic>>;
@@ -381,5 +382,107 @@ describe("whatsapp outbox", () => {
     expect(await a.scoped.notifications.settle(message.id, "sent")).toBe(true);
     expect(await a.scoped.notifications.settle(message.id, "sent")).toBe(false); // already sent
     expect(await keys(a, new Date())).toEqual([]);
+  });
+});
+
+describe("whatsapp gateway", () => {
+  const now = new Date("2027-02-20T10:00:00Z"); // late morning in Casablanca
+  const connect = async (c: Clinic) => {
+    await c.scoped.whatsapp.requestLink("owner", now);
+    await gatewayDb(db).report([{ clinicId: c.id, status: "connected", number: "+212600000009" }], now);
+  };
+  const queued = async (c: Clinic, time = "09:00") => {
+    await c.scoped.patients.recordConsent(c.patientId, true, "yes");
+    const id = await book(c, time);
+    await c.scoped.notifications.booked(id, now.getTime());
+    return id;
+  };
+  const statusOf = async (id: string) => (await db.select().from(schema.notificationMessage).where(eq(schema.notificationMessage.id, id)))[0];
+
+  it("keeps a link only after the owner asked, and drops a code nobody scanned", async () => {
+    const gateway = gatewayDb(db);
+    await gateway.report([{ clinicId: a.id, status: "connected", number: "+212600000009" }], now); // nobody asked
+    expect(await gateway.wanted(now)).toEqual([]);
+    expect(await a.scoped.whatsapp.session()).toBeUndefined();
+
+    await a.scoped.whatsapp.requestLink("owner", now);
+    await gateway.report([{ clinicId: a.id, status: "linking", qr: "code-1" }], now);
+    expect(await a.scoped.whatsapp.session()).toMatchObject({ connectionStatus: "linking", linkQr: "code-1", sendingMode: "tap_to_send" });
+    expect(await b.scoped.whatsapp.session()).toBeUndefined();
+    expect(await gateway.wanted(new Date(now.getTime() + 9 * 60_000))).toEqual([a.id]);
+    expect(await gateway.wanted(new Date(now.getTime() + 11 * 60_000))).toEqual([]);
+    expect((await a.scoped.whatsapp.session())?.connectionStatus).toBe("unlinked");
+  });
+
+  it("hands out one message at a time, only for a connected clinic, and counts what was sent", async () => {
+    const gateway = gatewayDb(db);
+    await queued(a);
+    await queued(b);
+    await connect(a);
+    expect(await gateway.claim([a.id, b.id], now)).toHaveLength(1); // b never linked a number
+    const [message] = await db.select().from(schema.notificationMessage).where(eq(schema.notificationMessage.status, "sending"));
+    expect(message).toMatchObject({ clinicId: a.id, templateKey: "appointment_confirmed" });
+    expect(await a.scoped.notifications.settle(message.id, "sent")).toBe(false); // staff cannot send it twice by hand
+    expect(await gateway.claim([a.id], new Date("2027-03-01T08:00:00Z"))).toEqual([]); // the reminder waits its turn
+
+    await gateway.settle({ id: message.id, clinicId: b.id, ok: true }, now); // wrong clinic: ignored
+    expect((await statusOf(message.id)).status).toBe("sending");
+    await gateway.settle({ id: message.id, clinicId: a.id, ok: true, gatewayMessageId: "wa-1" }, now);
+    expect(await statusOf(message.id)).toMatchObject({ status: "sent", sendingMode: "linked", gatewayMessageId: "wa-1" });
+    expect(await a.scoped.whatsapp.session()).toMatchObject({ sentToday: 1, sentTodayDate: "2027-02-20" });
+    expect((await gateway.claim([a.id], new Date("2027-02-28T10:00:00Z"))).map((m) => m.templateKey)).toEqual(["appointment_reminder"]);
+  });
+
+  it("holds reminders at night and stops at the daily limit", async () => {
+    const gateway = gatewayDb(db);
+    await queued(a, "23:30"); // reminder due the night before
+    await connect(a);
+    const [first] = await gateway.claim([a.id], now);
+    await gateway.settle({ id: first.id, clinicId: a.id, ok: true }, now);
+    expect(await gateway.claim([a.id], new Date("2027-02-28T23:40:00Z"))).toEqual([]);
+    await db.update(schema.whatsappSession).set({ dailyLimit: 1, sentToday: 1, sentTodayDate: "2027-03-01" });
+    expect(await gateway.claim([a.id], new Date("2027-03-01T09:00:00Z"))).toEqual([]);
+    expect(await gateway.claim([a.id], new Date("2027-03-02T09:00:00Z"))).toHaveLength(1);
+  });
+
+  it("returns a failed message to the To send screen and never sends after consent is withdrawn", async () => {
+    const gateway = gatewayDb(db);
+    await queued(a);
+    await connect(a);
+    const [first] = await gateway.claim([a.id], now);
+    await gateway.settle({ id: first.id, clinicId: a.id, ok: false, error: "send_failed" }, now);
+    expect(await a.scoped.notifications.due(now)).toEqual([]); // an automatic retry comes first
+    const later = new Date(now.getTime() + 6 * 60_000);
+    expect((await a.scoped.notifications.due(later))[0]).toMatchObject({ id: first.id, errorCode: "send_failed" });
+
+    const [again] = await gateway.claim([a.id], later);
+    await gateway.settle({ id: again.id, clinicId: a.id, ok: false, error: "not_on_whatsapp" }, later);
+    expect(await gateway.claim([a.id], new Date(later.getTime() + 3_600_000))).toEqual([]); // for a person now
+    expect((await a.scoped.notifications.due(later))[0]).toMatchObject({ errorCode: "not_on_whatsapp" });
+
+    await gateway.release();
+    await a.scoped.patients.recordConsent(a.patientId, false, "no");
+    expect(await gateway.claim([a.id], new Date("2027-02-28T10:00:00Z"))).toEqual([]);
+    expect(await a.scoped.notifications.due(new Date("2027-02-28T10:00:00Z"))).toHaveLength(1); // only the failed one is left
+  });
+
+  it("goes back to tap to send when the link ends, and names only that clinic's owner", async () => {
+    const gateway = gatewayDb(db);
+    await db.insert(schema.user).values({ id: "u1", name: "Owner", email: "owner@a.test", emailVerified: true, createdAt: now, updatedAt: now });
+    await db.insert(schema.member).values({ id: "m1", organizationId: a.id, userId: "u1", role: "owner", createdAt: now });
+    await connect(a);
+    await connect(b);
+    await queued(a);
+    expect(await gateway.claim([a.id], now)).toHaveLength(1);
+    await gateway.release(); // the gateway restarted
+    expect(await a.scoped.notifications.due(now)).toHaveLength(1);
+
+    expect(await gateway.report([{ clinicId: a.id, status: "banned" }], now)).toEqual([a.id]);
+    expect(await gateway.report([{ clinicId: a.id, status: "banned" }], now)).toEqual([]); // one alert, not one per round
+    expect(await a.scoped.whatsapp.session()).toMatchObject({ connectionStatus: "banned", sendingMode: "tap_to_send" });
+    expect((await b.scoped.whatsapp.session())?.connectionStatus).toBe("connected");
+    expect(await gateway.claim([a.id], now)).toEqual([]);
+    expect(await gateway.ownerEmails(a.id)).toEqual(["owner@a.test"]);
+    expect(await gateway.ownerEmails(b.id)).toEqual([]);
   });
 });

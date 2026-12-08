@@ -1,7 +1,7 @@
 {
   "app": { "name": "easyrdv", "tagline": "Prise de rendez-vous en ligne pour médecins, avec rappels WhatsApp." },
   "language": { "label": "Langue", "fr": "Français", "ar": "العربية", "en": "English" },
-  "nav": { "main": "Tableau de bord", "today": "Aujourd'hui", "calendar": "Agenda", "toSend": "À envoyer", "appointments": "Rendez-vous", "patients": "Patients", "services": "Prestations", "availability": "Disponibilités", "team": "Équipe", "signOut": "Se déconnecter" },
+  "nav": { "main": "Tableau de bord", "today": "Aujourd'hui", "calendar": "Agenda", "toSend": "À envoyer", "whatsapp": "WhatsApp", "appointments": "Rendez-vous", "patients": "Patients", "services": "Prestations", "availability": "Disponibilités", "team": "Équipe", "signOut": "Se déconnecter" },
   "setup": {
     "saved": "Enregistré",
     "errors": {
@@ -14,6 +14,8 @@
       "statusRefused": "Ce changement n'est plus possible. Rechargez la page pour voir le statut actuel.",
       "forbidden": "Votre rôle ne permet pas de modifier ces réglages. Demandez au propriétaire du cabinet.",
       "notFound": "Cet élément n'existe plus. Rechargez la page.",
+      "notAllowed": "Seul le propriétaire du cabinet peut faire cela.",
+      "riskNeeded": "Cochez la case pour confirmer que vous comprenez le risque.",
       "invalidService": "Saisissez un nom, une durée de 5 à 480 minutes par pas de 5, et un prix de 0 ou plus.",
       "serviceInUse": "Cette prestation a des rendez-vous et ne peut pas être supprimée. Décochez la réservation en ligne pour la masquer aux patients.",
       "invalidHours": "Vérifiez les horaires : chaque plage a besoin d'un début et d'une fin plus tardive, par pas de 5 minutes, et la deuxième plage doit commencer après la fin de la première.",
@@ -127,6 +129,10 @@
     "reset": {
       "subject": "Choisissez un nouveau mot de passe pour easyrdv",
       "body": "Bonjour,\n\nOuvrez ce lien pour choisir un nouveau mot de passe pour votre compte easyrdv. Il est valable 1 heure :\n\n{url}\n\nSi vous n'avez rien demandé, ignorez cet e-mail. Votre mot de passe reste le même."
+    },
+    "whatsappDown": {
+      "subject": "L'envoi automatique WhatsApp s'est arrêté pour votre cabinet",
+      "body": "Bonjour,\n\nLe lien entre easyrdv et le numéro WhatsApp de votre cabinet s'est arrêté. Plus rien n'est envoyé automatiquement : les messages attendent maintenant sur l'écran À envoyer, où vous pouvez envoyer chacun d'un seul geste.\n\nPour voir ce qui s'est passé et lier de nouveau le numéro, ouvrez :\n\n{url}"
     },
     "invite": {
       "subject": "Vous êtes invité à rejoindre un cabinet sur easyrdv",
@@ -283,12 +289,62 @@
     "sent": "Marquer comme envoyé",
     "skip": "Ne pas envoyer",
     "skipQuestion": "Retirer ce message sans l'envoyer ?",
+    "failed": "L'envoi automatique n'a pas fonctionné pour ce message. Envoyez-le vous-même, ou appelez le patient.",
+    "notOnWhatsapp": "Ce numéro ne semble pas avoir WhatsApp. Appelez le patient.",
     "kinds": {
       "appointment_confirmed": "Confirmation de rendez-vous",
       "appointment_received": "Demande reçue",
       "appointment_reminder": "Rappel, la veille",
       "appointment_rescheduled": "Nouvel horaire",
       "appointment_cancelled": "Annulation"
+    }
+  },
+  "whatsappLink": {
+    "title": "WhatsApp",
+    "lead": "Envoyez les confirmations et les rappels automatiquement depuis le numéro WhatsApp de votre cabinet.",
+    "ownerOnly": "Seul le propriétaire du cabinet peut lier un numéro.",
+    "start": {
+      "title": "L'envoi automatique est désactivé",
+      "text": "Aujourd'hui, chaque message attend sur l'écran À envoyer que quelqu'un appuie sur Envoyer. Liez le numéro WhatsApp du cabinet et les messages partent tout seuls.",
+      "submit": "Lier un numéro"
+    },
+    "risk": {
+      "title": "WhatsApp peut bannir un numéro qui envoie des messages automatiques",
+      "text": "Cette façon d'envoyer est gratuite mais non officielle, et contraire aux règles de WhatsApp. Les protections ci-dessous réduisent le risque. Elles ne le suppriment pas.",
+      "sim": "Utilisez une carte SIM réservée au cabinet, jamais un numéro personnel.",
+      "consent": "Les messages vont uniquement aux patients qui ont pris rendez-vous et coché la case WhatsApp, un par un, 150 par jour au maximum.",
+      "fallback": "Si le lien s'arrête, les messages attendent sur l'écran À envoyer et vous recevez un e-mail.",
+      "accept": "Je comprends que ce numéro peut être banni par WhatsApp"
+    },
+    "linking": {
+      "title": "Liez votre numéro",
+      "preparing": "Préparation du code. Cela prend quelques secondes.",
+      "step1": "Sur le téléphone du cabinet, ouvrez WhatsApp.",
+      "step2": "Ouvrez Réglages, puis Appareils connectés, puis Connecter un appareil.",
+      "step3": "Dirigez le téléphone vers ce code.",
+      "code": "Code à scanner avec WhatsApp",
+      "cancel": "Annuler"
+    },
+    "connected": {
+      "title": "L'envoi automatique est activé",
+      "text": "Les confirmations, changements d'horaire, annulations et rappels sont envoyés depuis ce numéro. Les rappels qui tombent la nuit attendent 8 h.",
+      "number": "Numéro",
+      "today": "Envoyés aujourd'hui",
+      "count": "{sent} sur {limit}"
+    },
+    "unlink": "Arrêter l'envoi automatique",
+    "unlinkQuestion": "Arrêter l'envoi automatique ? Les messages attendront de nouveau sur l'écran À envoyer.",
+    "senderOff": {
+      "title": "Le programme d'envoi ne répond pas",
+      "text": "Les messages attendent sur l'écran À envoyer jusqu'à ce qu'il fonctionne de nouveau. Demandez à la personne qui a installé easyrdv de vérifier la passerelle WhatsApp."
+    },
+    "disconnected": {
+      "title": "Le lien avec votre numéro WhatsApp s'est arrêté",
+      "text": "Les messages attendent sur l'écran À envoyer. Liez de nouveau le numéro pour envoyer automatiquement."
+    },
+    "banned": {
+      "title": "WhatsApp a bloqué ce numéro",
+      "text": "Les messages attendent sur l'écran À envoyer. Ne liez pas ce numéro de nouveau avant qu'il fonctionne normalement dans WhatsApp sur le téléphone."
     }
   },
   "whatsapp": {

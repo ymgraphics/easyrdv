@@ -254,7 +254,8 @@ export const whatsappSession = sqliteTable("whatsapp_session", {
   linkedNumber: text(),
   connectionStatus: text({ enum: ["unlinked", "linking", "connected", "disconnected", "banned"] })
     .notNull().default("unlinked"),
-  credentialsEnc: text(), // AES-GCM, key from the environment
+  credentialsEnc: text(), // unused: the gateway keeps the credentials, encrypted, on its own disk
+  linkQr: text(), // the code to scan while linking; it lets a phone link itself to us, nothing more
   riskAcknowledgedAt: ts(),
   riskAcknowledgedBy: text(),
   lastSeenAt: ts(),

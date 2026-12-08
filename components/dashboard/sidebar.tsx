@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, CalendarRange, ClipboardList, Clock, ListChecks, LogOut, Send, UserCog, Users } from "lucide-react";
+import { CalendarDays, CalendarRange, ClipboardList, Clock, ListChecks, LogOut, MessageCircle, Send, UserCog, Users } from "lucide-react";
 import { signOut } from "@/server/auth/actions";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -16,6 +16,7 @@ const ITEMS = [
   { href: "/dashboard/services", key: "services", icon: ClipboardList },
   { href: "/dashboard/availability", key: "availability", icon: Clock },
   { href: "/dashboard/team", key: "team", icon: UserCog },
+  { href: "/dashboard/whatsapp", key: "whatsapp", icon: MessageCircle },
 ] as const;
 
 export function Sidebar({ clinicName }: { clinicName: string }) {

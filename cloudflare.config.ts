@@ -14,6 +14,8 @@ export default defineConfig({
     env: {
       ASSETS: bindings.assets(),
       BETTER_AUTH_SECRET: bindings.secret(),
+      // Shared with the WhatsApp gateway. While it is empty, automatic sending is off.
+      GATEWAY_SECRET: bindings.secret(),
       ENCRYPTION_KEY: bindings.secret(),
       // Public address of the app, used in the links inside emails.
       APP_URL: bindings.text(process.env.APP_URL ?? "http://localhost:5173"),
