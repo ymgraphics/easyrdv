@@ -1,5 +1,6 @@
 // Reads for the public booking page. The only place a clinic is found by its slug rather than
 // through a signed-in member; everything after that goes through the clinic-scoped layer.
+import { env } from "cloudflare:workers";
 import { and, eq } from "drizzle-orm";
 import { db } from "../db/client";
 import { clinicDb } from "../db/scoped";
@@ -43,4 +44,22 @@ export function canCancel(a: { status: string; startAt: Date }, rules: BookingRu
 
 export function canReschedule(a: { status: string; startAt: Date }, rules: BookingRules, now: number) {
   return (a.status === "pending" || a.status === "confirmed") && a.startAt.getTime() - now >= rules.rescheduleCutoffMinutes * 60_000;
+}
+
+const bytes = (text: string) => new TextEncoder().encode(text);
+
+/**
+ * The manage-link token of a visit, rebuilt from the visit's stored nonce and a server secret. A
+ * message written days later can carry the link, and a copy of the database still cannot open it.
+ */
+export async function manageToken(nonce: string) {
+  const key = await crypto.subtle.importKey("raw", bytes(env.BETTER_AUTH_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return hex(new Uint8Array(await crypto.subtle.sign("HMAC", key, bytes(`manage:${nonce}`))));
+}
+
+/** A new manage link: the token for the address, and what the appointment row keeps of it. */
+export async function newManageLink() {
+  const manageNonce = newToken();
+  const token = await manageToken(manageNonce);
+  return { token, stored: { manageNonce, manageTokenHash: await hashToken(token) } };
 }

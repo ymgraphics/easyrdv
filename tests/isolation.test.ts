@@ -443,7 +443,8 @@ describe("whatsapp gateway", () => {
     expect(await gateway.claim([a.id], new Date("2027-02-28T23:40:00Z"))).toEqual([]);
     await db.update(schema.whatsappSession).set({ dailyLimit: 1, sentToday: 1, sentTodayDate: "2027-03-01" });
     expect(await gateway.claim([a.id], new Date("2027-03-01T09:00:00Z"))).toEqual([]);
-    expect(await gateway.claim([a.id], new Date("2027-03-02T09:00:00Z"))).toHaveLength(1);
+    await db.update(schema.whatsappSession).set({ dailyLimit: 2 });
+    expect(await gateway.claim([a.id], new Date("2027-03-01T09:05:00Z"))).toHaveLength(1);
   });
 
   it("returns a failed message to the To send screen and never sends after consent is withdrawn", async () => {
@@ -567,9 +568,77 @@ describe("message texts", () => {
   });
 
   it("fills the known words and points at the unknown ones", () => {
-    const values = { name: "Salma", clinic: "Cabinet", practitioner: "Dr Amina", date: "lundi 1 mars", time: "09:00" };
+    const values = { name: "Salma", clinic: "Cabinet", practitioner: "Dr Amina", date: "lundi 1 mars", time: "09:00", link: "https://x.test/l", address: "" };
     expect(fill("Bonjour {name}, le {date} à {time}. {nom}", values)).toBe("Bonjour Salma, le lundi 1 mars à 09:00. {nom}");
     expect(unknownVariables("{name} {nom} {} {date}")).toEqual(["nom", ""]);
     expect(unknownVariables("Bonjour {name}")).toEqual([]);
+  });
+});
+
+describe("message switches, receipts and links", () => {
+  const now = new Date("2027-02-20T10:00:00Z");
+  const later = new Date("2028-01-01T10:00:00Z"); // after every test visit, outside quiet hours
+  const keys = async (c: Clinic) => (await c.scoped.notifications.due(later)).map((m) => m.templateKey);
+  const agree = (c: Clinic) => c.scoped.patients.recordConsent(c.patientId, true, "yes");
+  const messages = () => db.select().from(schema.notificationMessage);
+  const sendFirst = async (c: Clinic) => {
+    await c.scoped.whatsapp.requestLink("owner", now);
+    await gatewayDb(db).report([{ clinicId: c.id, status: "connected", number: "+212600000009" }], now);
+    const [m] = await gatewayDb(db).claim([c.id], now);
+    await gatewayDb(db).settle({ id: m.id, clinicId: c.id, ok: true, gatewayMessageId: "wa-1" }, now);
+    return m.id;
+  };
+
+  it("sends the two-hour reminder only when the clinic turned it on, and nothing that was turned off", async () => {
+    await agree(a);
+    await agree(b);
+    await a.scoped.notifications.booked(await book(a, "09:00"), now.getTime());
+    expect(await keys(a)).not.toContain("appointment_reminder_soon");
+
+    await a.scoped.notifications.setSwitch("appointment_reminder_soon", true);
+    await a.scoped.notifications.setSwitch("appointment_confirmed", false);
+    await a.scoped.notifications.booked(await book(a, "11:00"), now.getTime());
+    await b.scoped.notifications.booked(await book(b, "11:00"), now.getTime());
+    expect((await keys(a)).sort()).toEqual(["appointment_confirmed", "appointment_reminder", "appointment_reminder", "appointment_reminder_soon"]);
+    expect((await keys(b)).sort()).toEqual(["appointment_confirmed", "appointment_reminder"]); // its own settings
+  });
+
+  it("marks a message delivered then read, never backwards, and only in its own clinic", async () => {
+    await agree(a);
+    const visit = await book(a, "09:00");
+    await a.scoped.notifications.booked(visit, now.getTime());
+    const id = await sendFirst(a);
+    const status = async () => (await messages()).find((m) => m.id === id)!;
+    const gateway = gatewayDb(db);
+
+    await gateway.receipt({ clinicId: b.id, id: "wa-1", status: "read" }, now);
+    expect((await status()).status).toBe("sent");
+    await gateway.receipt({ clinicId: a.id, id: "wa-1", status: "read" }, now);
+    await gateway.receipt({ clinicId: a.id, id: "wa-1", status: "delivered" }, later);
+    expect(await status()).toMatchObject({ status: "read", readAt: now, deliveredAt: now });
+
+    expect((await a.scoped.notifications.forAppointment(visit)).map((m) => m.status)).toEqual(["read", "to_send"]);
+    expect(await b.scoped.notifications.forAppointment(visit)).toEqual([]);
+  });
+
+  it("drops a reminder that waited past the visit", async () => {
+    await agree(a);
+    await a.scoped.notifications.booked(await book(a, "09:00"), now.getTime());
+    await sendFirst(a); // the confirmation
+    expect(await gatewayDb(db).claim([a.id], later)).toEqual([]);
+    expect((await messages()).map((m) => m.status).sort()).toEqual(["cancelled", "sent"]);
+  });
+
+  it("ignores the opening message a patient sends from the booking page", async () => {
+    await gatewayDb(db).inbound({ clinicId: a.id, id: "wa-in", phone: "+212600000001", text: "Bonjour, j'ai pris rendez-vous. (RDV-0A1B2C)" }, now);
+    expect(await db.select().from(schema.inboundMessage)).toEqual([]);
+  });
+
+  it("keeps what the manage link is built from when a visit moves", async () => {
+    const old = await a.scoped.appointments.book({ practitionerId: a.practitionerId, serviceId: a.serviceId, patientId: a.patientId, startAt: at("09:00"), status: "confirmed", source: "public_link", manageTokenHash: "hash", manageNonce: "nonce", actor: { type: "patient" } });
+    const moved = await a.scoped.appointments.reschedule(old, at("11:00"), { type: "patient" });
+    const rows = await db.select().from(schema.appointment);
+    expect(rows.find((r) => r.id === moved)).toMatchObject({ manageNonce: "nonce", manageTokenHash: "hash" });
+    expect(rows.find((r) => r.id === old)).toMatchObject({ manageNonce: null, manageTokenHash: null });
   });
 });

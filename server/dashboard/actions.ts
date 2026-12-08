@@ -7,6 +7,7 @@ import { z } from "zod";
 import { redirect } from "@/i18n/navigation";
 import { STAFF_MOVES } from "@/lib/views";
 import { requireClinic } from "../auth/session";
+import { newManageLink } from "../booking/queries";
 import { db } from "../db/client";
 import { BookingError, clinicDb } from "../db/scoped";
 import type { SetupResult } from "../setup/actions";
@@ -134,6 +135,7 @@ export async function createAppointment(form: FormData): Promise<SetupResult> {
       status: "confirmed",
       source: input.data.walkIn ? "walk_in" : "staff",
       firstVisit: !known,
+      ...(await newManageLink()).stored,
       actor: { type: "user", userId: user.id },
     });
     // Only reaches a patient who agreed to WhatsApp messages on an earlier booking.

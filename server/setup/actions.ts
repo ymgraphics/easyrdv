@@ -137,3 +137,13 @@ export async function resetTemplate(form: FormData): Promise<SetupResult> {
   await who.scoped.templates.reset(input.data.key, input.data.locale);
   return done;
 }
+
+/** Turns one type of WhatsApp message on or off for the clinic. */
+export async function setMessageSwitch(form: FormData): Promise<SetupResult> {
+  const who = await editor();
+  if (!who) return fail("notAllowed");
+  const input = z.object({ key: z.enum(MESSAGE_KEYS), on: z.enum(["0", "1"]) }).safeParse(Object.fromEntries(form));
+  if (!input.success) return fail("invalidText");
+  await who.scoped.notifications.setSwitch(input.data.key, input.data.on === "1");
+  return done;
+}

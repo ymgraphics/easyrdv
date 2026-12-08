@@ -31,6 +31,8 @@ export async function openSession(file: string, secret: string) {
     queue: Promise.resolve(),
     /** Texts received and not yet passed to the app. */
     inbox: [] as { id: string; phone: string; text: string }[],
+    /** "Delivered" and "read" marks for messages we sent, not yet passed to the app. */
+    receipts: [] as { id: string; status: "delivered" | "read" }[],
 
     /** Sends one text. Throws NotOnWhatsApp when the number has no WhatsApp account. */
     async send(phone: string, text: string) {
@@ -72,6 +74,12 @@ export async function openSession(file: string, secret: string) {
       const from = m.key.remoteJid ?? undefined;
       const jid = [from, m.key.remoteJidAlt].find((j) => isPnUser(j)) ?? (isLidUser(from) ? await sock.signalRepository.lidMapping.getPNForLID(from!).catch(() => null) : null);
       if (jid) session.inbox.push({ id: m.key.id, phone: `+${jid.split(/[:@]/)[0]}`, text: text.slice(0, 500) });
+    }
+  });
+  // WhatsApp's marks on our own messages: 3 is delivered to the phone, 4 and above is read.
+  sock.ev.on("messages.update", (updates) => {
+    for (const { key, update } of updates) {
+      if (key.fromMe && key.id && update.status && update.status >= 3) session.receipts.push({ id: key.id, status: update.status >= 4 ? "read" : "delivered" });
     }
   });
   // Not awaited: this promise settles only once a phone is linked. Failures arrive as "close" above.

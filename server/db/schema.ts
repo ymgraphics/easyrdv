@@ -57,6 +57,7 @@ export const clinic = sqliteTable("clinic", {
   brandingPrevious: json<Record<string, unknown>>(), // one-click undo
   bookingRules: json<BookingRules>().notNull(),
   privacyPolicy: json<PerLocale>(),
+  messageSwitches: json<Record<string, boolean>>(), // WhatsApp message types turned on or off; missing means the default
   retentionMonths: integer().notNull().default(36),
   customDomain: text().unique(),
   status: text({ enum: ["active", "suspended"] }).notNull().default("active"),
@@ -154,6 +155,7 @@ export const appointment = sqliteTable("appointment", {
   priceMinorSnapshot: integer(),
   manageTokenHash: text().unique(), // SHA-256 of the random token in the manage link
   manageTokenExpiresAt: ts(),
+  manageNonce: text(), // the manage link is rebuilt from this and a server secret, so messages can carry it
   patientConfirmedAt: ts(), // patient replied 1 to the reminder
   needsCall: integer({ mode: "boolean" }).notNull().default(false), // notification failed for good
   internalNote: text(),

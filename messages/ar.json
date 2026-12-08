@@ -178,6 +178,7 @@
       "confirmed": { "title": "تم حجز موعدك", "body": "العيادة في انتظارك. لا يلزمك فعل أي شيء آخر." },
       "pending": { "title": "تم إرسال الطلب", "body": "ما زال على العيادة تأكيد هذا الموعد." },
       "cancelled": { "title": "هذا الموعد ملغى", "body": "أصبح الوقت متاحا لمرضى آخرين." },
+      "whatsapp": "استلام التأكيد على واتساب", "whatsappText": "مرحبا، حجزت موعدا يوم {date} على الساعة {time}. المرجو إرسال التأكيد هنا. ({ref})",
       "keepLink": "احفظ عنوان هذه الصفحة. هو الوسيلة الوحيدة للتغيير أو الإلغاء عبر الإنترنت.",
       "cancel": "إلغاء هذا الموعد",
       "cancelQuestion": "هل تريد إلغاء هذا الموعد؟ سيُعرض الوقت على مرضى آخرين.",
@@ -279,6 +280,7 @@
     "firstVisit": "أول زيارة",
     "patientConfirmed": "أكّده المريض عبر واتساب",
     "yes": "نعم",
+    "messages": { "title": "رسائل واتساب", "empty": "لا توجد رسائل لهذا الموعد. الرسائل تُرسل فقط إلى المرضى الذين وافقوا على واتساب.", "status": { "planned": "مبرمجة", "to_send": "في انتظار الإرسال", "sending": "جارٍ الإرسال", "sent": "أُرسلت", "delivered": "وصلت", "read": "قُرئت", "cancelled": "لم تُرسل، ملغاة", "skipped": "لم تُرسل، حذفتها العيادة", "failed": "لم تُرسل، فشل الإرسال", "scheduled": "مبرمجة" } },
     "history": "السجل",
     "by": { "user": "من طرف العيادة", "patient": "من طرف المريض", "system": "تلقائي" },
     "moves": { "confirmed": "تأكيد", "checked_in": "تسجيل الحضور", "completed": "إنهاء", "no_show": "لم يحضر", "cancelled_by_clinic": "إلغاء الموعد" },
@@ -298,6 +300,7 @@
       "appointment_confirmed": "تأكيد الموعد",
       "appointment_received": "تم استلام الطلب",
       "appointment_reminder": "تذكير قبل يوم",
+      "appointment_reminder_soon": "تذكير قبل ساعتين",
       "appointment_rescheduled": "وقت جديد",
       "appointment_cancelled": "إلغاء"
     }
@@ -313,7 +316,8 @@
     "title": "نصوص الرسائل",
     "lead": "أعد صياغة رسائل واتساب التي يتلقاها مرضاك. اجعلها قصيرة وخاصة بالموعد فقط.",
     "readOnly": "رسائل واتساب التي يتلقاها مرضاك. يمكن للمالك والموظفين إعادة صياغتها.",
-    "variables": "تُستبدل هذه الكلمات في كل رسالة:",
+    "variables": "تُستبدل هذه الكلمات في كل رسالة. {link} هي صفحة المريض للتغيير أو الإلغاء، و{address} هو عنوان العيادة:",
+    "on": "يُرسل إلى المرضى.", "off": "لا يُرسل.", "turnOn": "إرسال هذه الرسالة", "turnOff": "إيقاف إرسال هذه الرسالة",
     "text": "النص",
     "preview": "ما يتلقاه المريض",
     "save": "حفظ هذا النص",
@@ -371,11 +375,12 @@
   },
   "whatsapp": {
     "templates": {
-      "appointment_confirmed": "مرحبا {name}، تم تأكيد موعدك في {clinic} مع {practitioner} يوم {date} على الساعة {time}.",
+      "appointment_confirmed": "مرحبا {name}، تم تأكيد موعدك في {clinic} مع {practitioner} يوم {date} على الساعة {time}. للتغيير أو الإلغاء: {link}",
       "appointment_received": "مرحبا {name}، استلمت {clinic} طلب موعدك ليوم {date} على الساعة {time}. سنؤكده قريبا.",
-      "appointment_reminder": "مرحبا {name}، تذكير بموعدك في {clinic} مع {practitioner} يوم {date} على الساعة {time}. إذا تعذر عليك الحضور، يرجى إخبارنا.",
+      "appointment_reminder": "مرحبا {name}، تذكير بموعدك في {clinic} مع {practitioner} يوم {date} على الساعة {time}. إذا تعذر عليك الحضور، يرجى إخبارنا. للتغيير أو الإلغاء: {link}",
+      "appointment_reminder_soon": "مرحبا {name}، موعدك في {clinic} مع {practitioner} اليوم على الساعة {time}. إلى اللقاء.",
       "reply_hint": "أجب بـ 1 للتأكيد، أو 2 للإلغاء.",
-      "appointment_rescheduled": "مرحبا {name}، تم تغيير موعدك في {clinic} مع {practitioner} إلى يوم {date} على الساعة {time}.",
+      "appointment_rescheduled": "مرحبا {name}، تم تغيير موعدك في {clinic} مع {practitioner} إلى يوم {date} على الساعة {time}. للتغيير أو الإلغاء: {link}",
       "appointment_cancelled": "مرحبا {name}، تم إلغاء موعدك في {clinic} يوم {date} على الساعة {time}."
     }
   },

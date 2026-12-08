@@ -178,6 +178,7 @@
       "confirmed": { "title": "Votre rendez-vous est réservé", "body": "Le cabinet vous attend. Vous n'avez rien d'autre à faire." },
       "pending": { "title": "Demande envoyée", "body": "Le cabinet doit encore confirmer ce rendez-vous." },
       "cancelled": { "title": "Ce rendez-vous est annulé", "body": "L'horaire a été libéré pour d'autres patients." },
+      "whatsapp": "Recevoir ma confirmation sur WhatsApp", "whatsappText": "Bonjour, j’ai pris rendez-vous pour le {date} à {time}. Merci de m’envoyer ma confirmation ici. ({ref})",
       "keepLink": "Enregistrez l'adresse de cette page. C'est le seul moyen de modifier ou d'annuler en ligne.",
       "cancel": "Annuler ce rendez-vous",
       "cancelQuestion": "Annuler ce rendez-vous ? L'horaire sera proposé à d'autres patients.",
@@ -279,6 +280,7 @@
     "firstVisit": "Première visite",
     "patientConfirmed": "Confirmé par le patient sur WhatsApp",
     "yes": "Oui",
+    "messages": { "title": "Messages WhatsApp", "empty": "Aucun message pour ce rendez-vous. Les messages ne partent que vers les patients qui ont accepté WhatsApp.", "status": { "planned": "Prévu", "to_send": "En attente d’envoi", "sending": "Envoi en cours", "sent": "Envoyé", "delivered": "Remis", "read": "Lu", "cancelled": "Non envoyé, annulé", "skipped": "Non envoyé, retiré par le cabinet", "failed": "Non envoyé, échec", "scheduled": "Prévu" } },
     "history": "Historique",
     "by": { "user": "Par le cabinet", "patient": "Par le patient", "system": "Automatique" },
     "moves": { "confirmed": "Confirmer", "checked_in": "Marquer arrivé", "completed": "Terminer", "no_show": "Absent", "cancelled_by_clinic": "Annuler le rendez-vous" },
@@ -298,6 +300,7 @@
       "appointment_confirmed": "Confirmation de rendez-vous",
       "appointment_received": "Demande reçue",
       "appointment_reminder": "Rappel, la veille",
+      "appointment_reminder_soon": "Rappel, deux heures avant",
       "appointment_rescheduled": "Nouvel horaire",
       "appointment_cancelled": "Annulation"
     }
@@ -313,7 +316,8 @@
     "title": "Textes des messages",
     "lead": "Reformulez les messages WhatsApp que reçoivent vos patients. Gardez-les courts et limités au rendez-vous.",
     "readOnly": "Les messages WhatsApp que reçoivent vos patients. Le propriétaire et le personnel peuvent les reformuler.",
-    "variables": "Ces mots sont remplacés dans chaque message :",
+    "variables": "Ces mots sont remplacés dans chaque message. {link} est la page du patient pour modifier ou annuler, {address} est l’adresse du cabinet :",
+    "on": "Envoyé aux patients.", "off": "Non envoyé.", "turnOn": "Envoyer ce message", "turnOff": "Ne plus envoyer ce message",
     "text": "Texte",
     "preview": "Ce que reçoit le patient",
     "save": "Enregistrer ce texte",
@@ -371,11 +375,12 @@
   },
   "whatsapp": {
     "templates": {
-      "appointment_confirmed": "Bonjour {name}, votre rendez-vous avec {practitioner} ({clinic}) est confirmé pour le {date} à {time}.",
+      "appointment_confirmed": "Bonjour {name}, votre rendez-vous avec {practitioner} ({clinic}) est confirmé pour le {date} à {time}. Pour modifier ou annuler : {link}",
       "appointment_received": "Bonjour {name}, {clinic} a bien reçu votre demande de rendez-vous pour le {date} à {time}. Nous la confirmerons bientôt.",
-      "appointment_reminder": "Bonjour {name}, rappel de votre rendez-vous avec {practitioner} ({clinic}) le {date} à {time}. Si vous ne pouvez pas venir, merci de nous prévenir.",
+      "appointment_reminder": "Bonjour {name}, rappel de votre rendez-vous avec {practitioner} ({clinic}) le {date} à {time}. Si vous ne pouvez pas venir, merci de nous prévenir. Pour modifier ou annuler : {link}",
+      "appointment_reminder_soon": "Bonjour {name}, votre rendez-vous avec {practitioner} ({clinic}) est aujourd’hui à {time}. À tout à l’heure.",
       "reply_hint": "Répondez 1 pour confirmer, ou 2 pour annuler.",
-      "appointment_rescheduled": "Bonjour {name}, votre rendez-vous avec {practitioner} ({clinic}) est déplacé au {date} à {time}.",
+      "appointment_rescheduled": "Bonjour {name}, votre rendez-vous avec {practitioner} ({clinic}) est déplacé au {date} à {time}. Pour modifier ou annuler : {link}",
       "appointment_cancelled": "Bonjour {name}, votre rendez-vous du {date} à {time} ({clinic}) est annulé."
     }
   },

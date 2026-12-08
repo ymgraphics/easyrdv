@@ -178,6 +178,7 @@
       "confirmed": { "title": "Your appointment is booked", "body": "The clinic is expecting you. You do not need to do anything else." },
       "pending": { "title": "Request sent", "body": "The clinic still has to confirm this appointment." },
       "cancelled": { "title": "This appointment is cancelled", "body": "The time has been released for other patients." },
+      "whatsapp": "Get my confirmation on WhatsApp", "whatsappText": "Hello, I booked an appointment for {date} at {time}. Please send my confirmation here. ({ref})",
       "keepLink": "Save this page's address. It is the only way to change or cancel online.",
       "cancel": "Cancel this appointment",
       "cancelQuestion": "Cancel this appointment? The time will be offered to other patients.",
@@ -279,6 +280,7 @@
     "firstVisit": "First visit",
     "patientConfirmed": "Confirmed by the patient on WhatsApp",
     "yes": "Yes",
+    "messages": { "title": "WhatsApp messages", "empty": "No message for this appointment. Messages go only to patients who agreed to WhatsApp.", "status": { "planned": "Planned", "to_send": "Waiting to be sent", "sending": "Being sent", "sent": "Sent", "delivered": "Delivered", "read": "Read", "cancelled": "Not sent, cancelled", "skipped": "Not sent, removed by the clinic", "failed": "Not sent, failed", "scheduled": "Planned" } },
     "history": "History",
     "by": { "user": "By the clinic", "patient": "By the patient", "system": "Automatic" },
     "moves": { "confirmed": "Confirm", "checked_in": "Check in", "completed": "Complete", "no_show": "No-show", "cancelled_by_clinic": "Cancel appointment" },
@@ -298,6 +300,7 @@
       "appointment_confirmed": "Booking confirmation",
       "appointment_received": "Request received",
       "appointment_reminder": "Reminder, one day before",
+      "appointment_reminder_soon": "Reminder, two hours before",
       "appointment_rescheduled": "New time",
       "appointment_cancelled": "Cancellation"
     }
@@ -313,7 +316,8 @@
     "title": "Message texts",
     "lead": "Reword the WhatsApp messages your patients receive. Keep them short and about the appointment only.",
     "readOnly": "The WhatsApp messages your patients receive. The owner and staff can reword them.",
-    "variables": "These words are replaced in each message:",
+    "variables": "These words are replaced in each message. {link} is the patient’s own page to change or cancel, {address} is the clinic’s address:",
+    "on": "Sent to patients.", "off": "Not sent.", "turnOn": "Send this message", "turnOff": "Stop sending this message",
     "text": "Text",
     "preview": "What the patient receives",
     "save": "Save this text",
@@ -371,11 +375,12 @@
   },
   "whatsapp": {
     "templates": {
-      "appointment_confirmed": "Hello {name}, your appointment at {clinic} with {practitioner} is confirmed for {date} at {time}.",
+      "appointment_confirmed": "Hello {name}, your appointment at {clinic} with {practitioner} is confirmed for {date} at {time}. To change or cancel: {link}",
       "appointment_received": "Hello {name}, {clinic} received your appointment request for {date} at {time}. We will confirm it soon.",
-      "appointment_reminder": "Hello {name}, a reminder of your appointment at {clinic} with {practitioner} on {date} at {time}. If you cannot come, please tell us.",
+      "appointment_reminder": "Hello {name}, a reminder of your appointment at {clinic} with {practitioner} on {date} at {time}. If you cannot come, please tell us. To change or cancel: {link}",
+      "appointment_reminder_soon": "Hello {name}, your appointment at {clinic} with {practitioner} is today at {time}. See you soon.",
       "reply_hint": "Reply 1 to confirm, or 2 to cancel.",
-      "appointment_rescheduled": "Hello {name}, your appointment at {clinic} with {practitioner} has been moved to {date} at {time}.",
+      "appointment_rescheduled": "Hello {name}, your appointment at {clinic} with {practitioner} has been moved to {date} at {time}. To change or cancel: {link}",
       "appointment_cancelled": "Hello {name}, your appointment at {clinic} on {date} at {time} has been cancelled."
     }
   },

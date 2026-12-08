@@ -5,6 +5,7 @@ import { TZDate } from "@date-fns/tz";
 import { and, count, desc, eq, gt, gte, inArray, isNull, lt, notExists, or, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { alias } from "drizzle-orm/sqlite-core";
+import { isOn, type MESSAGE_KEYS } from "@/lib/messages";
 import { localDate } from "@/lib/slots";
 import * as schema from "./schema";
 import { ACTIVE_STATUSES, appointment, appointmentEvent, appointmentSlot, inboundMessage, notificationMessage, notificationTemplate, patient, practitioner, service, timeOff, weeklyHours, whatsappConsent, whatsappSession } from "./schema";
@@ -13,7 +14,7 @@ export type Db = DrizzleD1Database<typeof schema>;
 export type AppointmentStatus = (typeof schema.APPOINTMENT_STATUSES)[number];
 export type AppointmentSource = (typeof schema.APPOINTMENT_SOURCES)[number];
 /** The WhatsApp messages a patient can get about a visit. Each has a default text in the translation files. */
-export type MessageKey = "appointment_confirmed" | "appointment_received" | "appointment_reminder" | "appointment_rescheduled" | "appointment_cancelled";
+export type MessageKey = (typeof MESSAGE_KEYS)[number];
 type Actor = { type: "user"; userId: string } | { type: "patient" } | { type: "system" };
 
 type ServiceInput = {
@@ -35,6 +36,8 @@ type NewVisit = {
   firstVisit?: boolean;
   /** SHA-256 of the manage-link token. The link stops working when the visit ends. */
   manageTokenHash?: string;
+  /** What the manage link is rebuilt from when a message needs it. */
+  manageNonce?: string;
   /** The booking page's own hold on this time, released as the visit is written. */
   holdToken?: string;
   rescheduledFromId?: string;
@@ -132,6 +135,7 @@ export function clinicDb(db: Db, clinicId: string) {
         firstVisit: input.firstVisit,
         priceMinorSnapshot: svc.priceMinor,
         manageTokenHash: input.manageTokenHash,
+        manageNonce: input.manageNonce,
         manageTokenExpiresAt: input.manageTokenHash ? new Date(end) : null,
         rescheduledFromId: input.rescheduledFromId,
       }),
@@ -183,11 +187,12 @@ export function clinicDb(db: Db, clinicId: string) {
             source: old.source,
             firstVisit: old.firstVisit ?? undefined,
             manageTokenHash: old.manageTokenHash ?? undefined,
+            manageNonce: old.manageNonce ?? undefined,
             rescheduledFromId: id,
             actor,
           },
           [
-            db.update(appointment).set({ status: "rescheduled", manageTokenHash: null }).where(mine),
+            db.update(appointment).set({ status: "rescheduled", manageTokenHash: null, manageNonce: null }).where(mine),
             db.delete(appointmentSlot).where(and(eq(appointmentSlot.appointmentId, id), eq(appointmentSlot.clinicId, clinicId))),
             db.insert(appointmentEvent).values({ clinicId, appointmentId: id, fromStatus: old.status, toStatus: "rescheduled", ...by(actor) }),
           ],
@@ -200,6 +205,7 @@ export function clinicDb(db: Db, clinicId: string) {
           .select({
             id: appointment.id,
             practitionerId: appointment.practitionerId,
+            patientId: appointment.patientId,
             serviceId: appointment.serviceId,
             startAt: appointment.startAt,
             endAt: appointment.endAt,
@@ -341,27 +347,38 @@ export function clinicDb(db: Db, clinicId: string) {
             .where(and(eq(appointment.id, appointmentId), eq(appointment.clinicId, clinicId)))
         )[0];
 
+      /** The patient's latest answer to the WhatsApp box. */
+      const agreed = async (patientId: string) =>
+        !!(
+          await db
+            .select({ optedIn: whatsappConsent.optedIn })
+            .from(whatsappConsent)
+            .where(and(eq(whatsappConsent.patientId, patientId), eq(whatsappConsent.clinicId, clinicId)))
+            .orderBy(desc(whatsappConsent.createdAt), desc(sql`rowid`))
+            .limit(1)
+        )[0]?.optedIn;
+
       /** Queues one message, only when the patient's latest answer to the WhatsApp box was yes. */
       async function enqueue(appointmentId: string, templateKey: MessageKey, dueAt = new Date()) {
         const v = await visit(appointmentId);
         if (!v) return false;
-        const [consent] = await db
-          .select({ optedIn: whatsappConsent.optedIn })
-          .from(whatsappConsent)
-          .where(and(eq(whatsappConsent.patientId, v.patientId), eq(whatsappConsent.clinicId, clinicId)))
-          .orderBy(desc(whatsappConsent.createdAt), desc(sql`rowid`))
-          .limit(1);
-        if (!consent?.optedIn) return false;
+        const [settings] = await db.select({ switches: schema.clinic.messageSwitches }).from(schema.clinic).where(eq(schema.clinic.id, clinicId));
+        if (!isOn(settings?.switches, templateKey)) return false;
+        if (!(await agreed(v.patientId))) return false;
         await db
           .insert(notificationMessage)
           .values({ clinicId, appointmentId, patientId: v.patientId, channel: "whatsapp", templateKey, locale: v.locale, sendingMode: "tap_to_send", status: "to_send", idempotencyKey: `${appointmentId}:${templateKey}`, dueAt })
           .onConflictDoNothing();
         return true;
       }
-      // A reminder is skipped when the visit is less than a day away.
+      // A reminder is skipped when its time has already passed: the day before, and two hours
+      // before for clinics that turned the second one on.
       async function remind(appointmentId: string, now: number) {
         const v = await visit(appointmentId);
-        if (v && v.startAt.getTime() - DAY > now) await enqueue(appointmentId, "appointment_reminder", new Date(v.startAt.getTime() - DAY));
+        if (!v) return;
+        const start = v.startAt.getTime();
+        if (start - DAY > now) await enqueue(appointmentId, "appointment_reminder", new Date(start - DAY));
+        if (start - DAY / 12 > now) await enqueue(appointmentId, "appointment_reminder_soon", new Date(start - DAY / 12));
       }
       const dropPending = (appointmentId: string) =>
         db
@@ -371,6 +388,7 @@ export function clinicDb(db: Db, clinicId: string) {
 
       return {
         enqueue,
+        agreed,
         /** After a booking: the confirmation now and a reminder 24 hours before. */
         async booked(appointmentId: string, now = Date.now()) {
           const v = await visit(appointmentId);
@@ -398,6 +416,7 @@ export function clinicDb(db: Db, clinicId: string) {
               locale: notificationMessage.locale,
               errorCode: notificationMessage.errorCode,
               appointmentId: appointment.id,
+              manageNonce: appointment.manageNonce,
               startAt: appointment.startAt,
               patient: patient.fullName,
               phone: patient.phone,
@@ -418,6 +437,18 @@ export function clinicDb(db: Db, clinicId: string) {
             .where(and(eq(notificationMessage.id, id), eq(notificationMessage.clinicId, clinicId), eq(notificationMessage.status, "to_send")))
             .returning({ id: notificationMessage.id });
           return changed.length > 0;
+        },
+        /** Every message about one visit, oldest first, for the appointment page. */
+        forAppointment: (appointmentId: string) =>
+          db
+            .select({ id: notificationMessage.id, templateKey: notificationMessage.templateKey, status: notificationMessage.status, dueAt: notificationMessage.dueAt, sentAt: notificationMessage.sentAt, deliveredAt: notificationMessage.deliveredAt, readAt: notificationMessage.readAt })
+            .from(notificationMessage)
+            .where(and(eq(notificationMessage.appointmentId, appointmentId), eq(notificationMessage.clinicId, clinicId)))
+            .orderBy(notificationMessage.dueAt),
+        /** Turns one type of message on or off for the whole clinic. Messages already waiting are not touched. */
+        async setSwitch(key: MessageKey, on: boolean) {
+          const [row] = await db.select({ switches: schema.clinic.messageSwitches }).from(schema.clinic).where(eq(schema.clinic.id, clinicId));
+          await db.update(schema.clinic).set({ messageSwitches: { ...row?.switches, [key]: on } }).where(eq(schema.clinic.id, clinicId));
         },
       };
     })(),
@@ -546,6 +577,7 @@ export type ClinicDb = ReturnType<typeof clinicDb>;
 
 export type GatewayReport = { clinicId: string; status: "starting" | "linking" | "connected" | "disconnected" | "banned"; qr?: string; number?: string };
 export type GatewayInbound = { clinicId: string; id: string; phone: string; text: string };
+export type GatewayReceipt = { clinicId: string; id: string; status: "delivered" | "read" };
 // One word, alone in the message, in the three languages of the app.
 const STOP_WORDS = new Set(["stop", "arret", "arrêt", "arreter", "arrêter", "unsubscribe", "توقف", "إيقاف", "ايقاف", "قف"]);
 export type GatewayResult = { id: string; clinicId: string; ok: boolean; gatewayMessageId?: string; error?: "not_on_whatsapp" | "send_failed" };
@@ -608,10 +640,13 @@ export function gatewayDb(db: Db) {
           templateKey: notificationMessage.templateKey,
           locale: notificationMessage.locale,
           startAt: appointment.startAt,
+          manageNonce: appointment.manageNonce,
           patient: patient.fullName,
           phone: patient.phone,
           practitioner: practitioner.displayName,
           clinic: schema.clinic.name,
+          slug: schema.clinic.slug,
+          address: schema.clinic.address,
           timezone: schema.clinic.timezone,
           dailyLimit: whatsappSession.dailyLimit,
           sentToday: whatsappSession.sentToday,
@@ -642,9 +677,16 @@ export function gatewayDb(db: Db) {
       for (const m of rows) {
         if (served.has(m.clinicId)) continue;
         const hour = new TZDate(now.getTime(), m.timezone).getHours();
-        if (m.templateKey === "appointment_reminder" && (hour >= 21 || hour < 8)) continue;
-        if (m.sentTodayDate === localDate(now.getTime(), m.timezone) && m.sentToday >= m.dailyLimit) continue;
         const mine = and(eq(notificationMessage.id, m.id), eq(notificationMessage.status, "to_send"));
+        if (m.templateKey.startsWith("appointment_reminder")) {
+          // A reminder that waited past the visit (quiet hours, a link that was down) is of no use.
+          if (m.startAt <= now) {
+            await db.update(notificationMessage).set({ status: "cancelled" }).where(mine);
+            continue;
+          }
+          if (hour >= 21 || hour < 8) continue;
+        }
+        if (m.sentTodayDate === localDate(now.getTime(), m.timezone) && m.sentToday >= m.dailyLimit) continue;
         const [consent] = await db
           .select({ optedIn: whatsappConsent.optedIn })
           .from(whatsappConsent)
@@ -693,6 +735,13 @@ export function gatewayDb(db: Db) {
         .where(eq(whatsappSession.clinicId, r.clinicId));
     },
 
+    /** WhatsApp says a message we sent reached the phone, or was read. A status never goes backwards. */
+    receipt: (r: GatewayReceipt, now = new Date()) =>
+      db
+        .update(notificationMessage)
+        .set(r.status === "read" ? { status: "read", readAt: now, deliveredAt: sql`coalesce(${notificationMessage.deliveredAt}, ${now.getTime()})` } : { status: "delivered", deliveredAt: now })
+        .where(and(eq(notificationMessage.clinicId, r.clinicId), eq(notificationMessage.gatewayMessageId, r.id), inArray(notificationMessage.status, r.status === "read" ? ["sent", "delivered"] : ["sent"]))),
+
     /**
      * A WhatsApp text the clinic's number received. From anyone who is not a patient of that
      * clinic it is dropped and never stored. A stop word ends all messages to the patient, 1
@@ -710,6 +759,8 @@ export function gatewayDb(db: Db) {
         .orderBy(appointment.startAt)
         .limit(1);
 
+      // The opening message a patient sends from the booking page, so that our number is not a stranger: nothing to do.
+      if (/\bRDV-[0-9A-F]{6}\b/i.test(m.text)) return;
       const word = m.text.trim().toLowerCase().replace(/[.!?؟]+$/, "");
       let kind: "opt_out" | "confirm" | "cancel" | "inbox" = STOP_WORDS.has(word) ? "opt_out" : word === "1" ? "confirm" : word === "2" ? "cancel" : "inbox";
       const tooLate = next && next.startAt.getTime() - now.getTime() < next.rules.cancelCutoffMinutes * MINUTE;

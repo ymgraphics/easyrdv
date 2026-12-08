@@ -30,6 +30,15 @@ export default async function ManagePage({ params, searchParams }: Props) {
   const cancellable = canCancel(appointment, clinic.bookingRules, Date.now());
   const active = appointment.status === "pending" || appointment.status === "confirmed";
   const cancelled = appointment.status.startsWith("cancelled");
+  // Offered only when the clinic's own number sends the messages and this patient agreed to them.
+  const session = active ? await found.scoped.whatsapp.session() : undefined;
+  const number = session?.connectionStatus === "connected" && (await found.scoped.notifications.agreed(appointment.patientId)) ? session.linkedNumber : null;
+  const hello = t("manage.whatsappText", {
+    date: format.dateTime(appointment.startAt, { dateStyle: "full", timeZone: clinic.timezone }),
+    time: format.dateTime(appointment.startAt, { timeStyle: "short", timeZone: clinic.timezone }),
+    ref: `RDV-${appointment.id.slice(0, 6).toUpperCase()}`,
+  });
+  const whatsapp = number ? `https://wa.me/${number.replace(/\D/g, "")}?text=${encodeURIComponent(hello)}` : null;
 
   return (
     <BookingShell clinicName={clinic.name} href={{ pathname: path }}>
@@ -58,6 +67,12 @@ export default async function ManagePage({ params, searchParams }: Props) {
         </div>
       </dl>
       {active ? <p className={styles.muted}>{t("manage.keepLink")}</p> : null}
+      {active && whatsapp ? (
+        // The patient writes first, so the clinic's number is not a stranger when its messages arrive.
+        <a className={styles.link} href={whatsapp} target="_blank" rel="noopener noreferrer">
+          {t("manage.whatsapp")}
+        </a>
+      ) : null}
       {active ? (
         <div className={styles.row}>
           {/* A plain link: the calendar file lives outside the translated pages. */}

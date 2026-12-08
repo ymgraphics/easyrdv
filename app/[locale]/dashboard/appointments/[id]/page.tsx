@@ -8,11 +8,11 @@ import { STAFF_MOVES, type AppointmentStatus } from "@/lib/views";
 import { requireClinic } from "@/server/auth/session";
 import { changeStatus } from "@/server/dashboard/actions";
 import { db } from "@/server/db/client";
-import { clinicDb } from "@/server/db/scoped";
+import { clinicDb, type MessageKey } from "@/server/db/scoped";
 
 export const dynamic = "force-dynamic";
 
-// shortcut: details, timeline and status changes only. Messages, the WhatsApp button, the private
+// shortcut: details, timeline, messages and status changes only. The private
 // note and a cancel reason come with notifications; moving the time comes with the calendar's drag.
 export default async function AppointmentPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale, id } = await params;
@@ -21,7 +21,7 @@ export default async function AppointmentPage({ params }: { params: Promise<{ lo
   const scoped = clinicDb(db, clinic.id);
   const visit = /^[0-9a-f-]{36}$/.test(id) ? await scoped.appointments.byId(id) : undefined;
   if (!visit) notFound();
-  const events = await scoped.appointments.events(visit.id);
+  const [events, messages] = await Promise.all([scoped.appointments.events(visit.id), scoped.notifications.forAppointment(visit.id)]);
   const t = await getTranslations();
   const format = await getFormatter();
   const when = (date: Date) => format.dateTime(date, { dateStyle: "medium", timeStyle: "short" });
@@ -72,6 +72,28 @@ export default async function AppointmentPage({ params }: { params: Promise<{ lo
             {visit.patientConfirmedAt ? row(t("appointment.patientConfirmed"), t("appointment.yes")) : null}
           </dl>
           {moves.length ? <div className={styles.moves}>{moves.map(move)}</div> : null}
+        </section>
+        <section className={styles.card}>
+          <h2 className={styles.cardTitle}>{t("appointment.messages.title")}</h2>
+          {messages.length ? (
+            <ol className={styles.people}>
+              {messages.map((m) => {
+                const planned = m.status === "to_send" && m.dueAt.getTime() > Date.now();
+                const at = m.readAt ?? m.deliveredAt ?? m.sentAt ?? (planned ? m.dueAt : null);
+                return (
+                  <li key={m.id}>
+                    <div>
+                      <strong>{t(`toSend.kinds.${m.templateKey as MessageKey}`)}</strong>
+                      <span>{t(`appointment.messages.status.${planned ? "planned" : m.status}`)}</span>
+                    </div>
+                    {at ? <time dateTime={at.toISOString()}>{when(at)}</time> : null}
+                  </li>
+                );
+              })}
+            </ol>
+          ) : (
+            <p className={styles.muted}>{t("appointment.messages.empty")}</p>
+          )}
         </section>
         <section className={styles.card}>
           <h2 className={styles.cardTitle}>{t("appointment.history")}</h2>

@@ -12,7 +12,7 @@ import { env } from "cloudflare:workers";
 import { headers } from "next/headers";
 import { db } from "../db/client";
 import { allow } from "../db/limit";
-import { bookingContext, canCancel, canReschedule, hashToken, managedAppointment, newToken } from "./queries";
+import { bookingContext, canCancel, canReschedule, hashToken, managedAppointment, newManageLink } from "./queries";
 
 // Each value is a key under "booking.errors" in the translation files.
 export type BookingState = { error: string; values: Record<string, string> } | undefined;
@@ -61,7 +61,7 @@ export async function bookAppointment(_: BookingState, form: FormData): Promise<
   if (patient.blocked) return fail("blocked");
   if ((await scoped.patients.activeCount(patient.id)) >= clinic.bookingRules.maxActivePerPatient) return fail("tooMany");
 
-  const token = newToken();
+  const { token, stored } = await newManageLink();
   let booked: string;
   try {
     booked = await scoped.appointments.book({
@@ -72,7 +72,7 @@ export async function bookAppointment(_: BookingState, form: FormData): Promise<
       status: clinic.bookingRules.autoConfirm && !service.needsApproval ? "confirmed" : "pending",
       source: "public_link",
       firstVisit: !!input.data.firstVisit,
-      manageTokenHash: await hashToken(token),
+      ...stored,
       holdToken,
       actor: { type: "patient" },
     });

@@ -82,7 +82,30 @@ WhatsApp changes its protocol without notice, and sending can break until Bailey
 3. `npm test`, then start the gateway and link a test number.
 4. If something no longer compiles or works, the only file that uses the library is `src/wa.ts`.
 
+## What each message can contain
+
+On the **Message texts** screen each type of message has its own switch, and its text can use these words:
+
+| Word | Replaced by |
+| --- | --- |
+| `{name}` | The patient's first name |
+| `{clinic}`, `{practitioner}` | The clinic and the practitioner |
+| `{date}`, `{time}` | The appointment, in the clinic's time |
+| `{link}` | The patient's own page to change or cancel this appointment |
+| `{address}` | The clinic's address (empty when none is set) |
+
+The reminder two hours before is off until you turn it on. Reminders are never sent between 21:00 and 08:00, and a reminder that is still waiting when the appointment starts is dropped.
+
+`{link}` is rebuilt from the `BETTER_AUTH_SECRET` setting. If you change that setting, links in messages already sent stop working. Appointments booked before this feature get the clinic's booking page as their link.
+
+## Delivered and read
+
+With a linked number, the appointment page lists every message about the visit with its state: planned, waiting, sent, delivered or read. "Read" appears only when the patient has read receipts turned on in WhatsApp. With tap to send, the list stops at "sent", which is when a staff member pressed **Mark as sent**.
+
+## The WhatsApp button on the patient's page
+
+When a number is linked and the patient agreed to WhatsApp messages, their appointment page shows **Get my confirmation on WhatsApp**. It opens WhatsApp with a short message to the clinic, ready to send. A number the patient wrote to first is less likely to be reported or banned. easyrdv recognises this opening message and does not put it in the Inbox.
+
 ## Not built yet
 
-- Delivered and read receipts.
-- Email as a fallback when WhatsApp fails.
+- Email as a fallback when WhatsApp fails: the booking form does not ask for an email address.
