@@ -1,0 +1,14 @@
+# Start: docker compose up -d --build    Logs: docker compose logs -f    Update: git pull, then start again.
+# Fill .env first (copy .env.example). The gateway only makes outgoing calls: no port is opened.
+services:
+  gateway:
+    build: .
+    env_file: .env
+    environment:
+      DATA_DIR: /data
+    volumes:
+      - gateway-data:/data
+    restart: unless-stopped
+
+volumes:
+  gateway-data:

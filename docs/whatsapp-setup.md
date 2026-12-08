@@ -27,7 +27,7 @@ If a banned number is not acceptable for your clinic, stay on tap to send.
 ## Start the gateway
 
 1. Create a shared password: `openssl rand -base64 32`
-2. Give it to the app as `GATEWAY_SECRET`. Locally, add it to `.dev.vars`. For a deploy: `cf workers secret put GATEWAY_SECRET`
+2. Give it to the app as `GATEWAY_SECRET`. Locally, add it to `.dev.vars`. For a deploy, follow [docs/deploy.md](deploy.md#automatic-whatsapp-sending-optional)
 3. On the machine that stays on, in the `whatsapp-gateway` folder: `npm ci`
 4. Copy `.env.example` to `.env` and fill in `APP_URL`, `GATEWAY_SECRET` (the same value) and `ENCRYPTION_KEY` (a second value from `openssl rand -base64 32`).
 5. Start it: `npm start`. It prints `[gateway] started`.

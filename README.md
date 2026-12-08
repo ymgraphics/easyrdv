@@ -97,11 +97,12 @@ Every design choice and what was left out is written down in [DECISIONS.md](DECI
 
 ## Documentation
 
+- [Deploy](docs/deploy.md)
 - [WhatsApp setup](docs/whatsapp-setup.md)
 - [Analytics: how each figure is counted](docs/analytics.md)
 - [Decisions](DECISIONS.md), [Roadmap](ROADMAP.md), [Ideas for later](FUTURE.md)
 
-A deploy guide comes with the deploy step of the roadmap.
+To put it online on your own Cloudflare account: [Deploy guide](docs/deploy.md).
 
 ## Contributing
 

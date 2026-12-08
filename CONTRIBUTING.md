@@ -10,7 +10,7 @@ Thank you for helping. Bug reports, translations, documentation and code are all
 
 ## Set up
 
-Follow the [quick start](README.md#quick-start). Then, before you open a pull request:
+Follow the [quick start](README.md#quick-start). Then, before you open a pull request, run the checks that GitHub also runs on every pull request:
 
 ```bash
 npm test
