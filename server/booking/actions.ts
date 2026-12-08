@@ -62,8 +62,9 @@ export async function bookAppointment(_: BookingState, form: FormData): Promise<
   if ((await scoped.patients.activeCount(patient.id)) >= clinic.bookingRules.maxActivePerPatient) return fail("tooMany");
 
   const token = newToken();
+  let booked: string;
   try {
-    await scoped.appointments.book({
+    booked = await scoped.appointments.book({
       practitionerId: practitioner.id,
       serviceId: service.id,
       patientId: patient.id,
@@ -80,6 +81,7 @@ export async function bookAppointment(_: BookingState, form: FormData): Promise<
   }
   const t = await getTranslations("booking");
   await scoped.patients.recordConsent(patient.id, !!input.data.whatsapp, t("consent.whatsapp"));
+  await scoped.notifications.booked(booked);
   return redirect({ href: `/${clinic.slug}/manage/${token}`, locale });
 }
 
@@ -88,6 +90,7 @@ export async function cancelAppointment(slug: string, token: string) {
   if (!found) notFound();
   if (canCancel(found.appointment, found.clinic.bookingRules, Date.now()) && (await withinLimit("manage", 20))) {
     await found.scoped.appointments.setStatus(found.appointment.id, "cancelled_by_patient", { type: "patient" });
+    await found.scoped.notifications.cancelled(found.appointment.id);
   }
   return redirect({ href: `/${found.clinic.slug}/manage/${token}`, locale: await getLocale() });
 }
@@ -143,7 +146,8 @@ export async function rescheduleAppointment(slug: string, token: string, startAt
   const free = daySlots(localDate(start, clinic.timezone), clinic.timezone, availability, service, clinic.bookingRules, Date.now());
   if (!free.includes(start)) return redirect({ href: back, locale });
   try {
-    await scoped.appointments.reschedule(appointment.id, new Date(start), { type: "patient" });
+    const moved = await scoped.appointments.reschedule(appointment.id, new Date(start), { type: "patient" });
+    await scoped.notifications.rescheduled(appointment.id, moved);
   } catch {
     return redirect({ href: back, locale });
   }

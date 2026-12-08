@@ -1,7 +1,7 @@
 {
   "app": { "name": "easyrdv", "tagline": "Online appointments for doctors, with WhatsApp reminders." },
   "language": { "label": "Language", "fr": "Français", "ar": "العربية", "en": "English" },
-  "nav": { "main": "Dashboard", "today": "Today", "calendar": "Calendar", "appointments": "Appointments", "patients": "Patients", "services": "Services", "availability": "Availability", "team": "Team", "signOut": "Sign out" },
+  "nav": { "main": "Dashboard", "today": "Today", "calendar": "Calendar", "toSend": "To send", "appointments": "Appointments", "patients": "Patients", "services": "Services", "availability": "Availability", "team": "Team", "signOut": "Sign out" },
   "setup": {
     "saved": "Saved",
     "errors": {
@@ -274,6 +274,31 @@
     "by": { "user": "By the clinic", "patient": "By the patient", "system": "Automatic" },
     "moves": { "confirmed": "Confirm", "checked_in": "Check in", "completed": "Complete", "no_show": "No-show", "cancelled_by_clinic": "Cancel appointment" },
     "cancelQuestion": "Cancel this appointment? Its time becomes free again."
+  },
+  "toSend": {
+    "title": "To send",
+    "lead": "WhatsApp messages waiting for you. Open each one in WhatsApp, press Send there, then mark it as sent here. Only patients who agreed to WhatsApp messages appear.",
+    "empty": "Nothing to send right now.",
+    "open": "Open in WhatsApp",
+    "sent": "Mark as sent",
+    "skip": "Do not send",
+    "skipQuestion": "Remove this message without sending it?",
+    "kinds": {
+      "appointment_confirmed": "Booking confirmation",
+      "appointment_received": "Request received",
+      "appointment_reminder": "Reminder, one day before",
+      "appointment_rescheduled": "New time",
+      "appointment_cancelled": "Cancellation"
+    }
+  },
+  "whatsapp": {
+    "templates": {
+      "appointment_confirmed": "Hello {name}, your appointment at {clinic} with {practitioner} is confirmed for {date} at {time}.",
+      "appointment_received": "Hello {name}, {clinic} received your appointment request for {date} at {time}. We will confirm it soon.",
+      "appointment_reminder": "Hello {name}, a reminder of your appointment at {clinic} with {practitioner} on {date} at {time}. If you cannot come, please tell us.",
+      "appointment_rescheduled": "Hello {name}, your appointment at {clinic} with {practitioner} has been moved to {date} at {time}.",
+      "appointment_cancelled": "Hello {name}, your appointment at {clinic} on {date} at {time} has been cancelled."
+    }
   },
   "appointments": {
     "title": "Appointments",

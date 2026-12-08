@@ -1,7 +1,7 @@
 {
   "app": { "name": "easyrdv", "tagline": "Prise de rendez-vous en ligne pour médecins, avec rappels WhatsApp." },
   "language": { "label": "Langue", "fr": "Français", "ar": "العربية", "en": "English" },
-  "nav": { "main": "Tableau de bord", "today": "Aujourd'hui", "calendar": "Agenda", "appointments": "Rendez-vous", "patients": "Patients", "services": "Prestations", "availability": "Disponibilités", "team": "Équipe", "signOut": "Se déconnecter" },
+  "nav": { "main": "Tableau de bord", "today": "Aujourd'hui", "calendar": "Agenda", "toSend": "À envoyer", "appointments": "Rendez-vous", "patients": "Patients", "services": "Prestations", "availability": "Disponibilités", "team": "Équipe", "signOut": "Se déconnecter" },
   "setup": {
     "saved": "Enregistré",
     "errors": {
@@ -274,6 +274,31 @@
     "by": { "user": "Par le cabinet", "patient": "Par le patient", "system": "Automatique" },
     "moves": { "confirmed": "Confirmer", "checked_in": "Marquer arrivé", "completed": "Terminer", "no_show": "Absent", "cancelled_by_clinic": "Annuler le rendez-vous" },
     "cancelQuestion": "Annuler ce rendez-vous ? Son horaire redevient libre."
+  },
+  "toSend": {
+    "title": "À envoyer",
+    "lead": "Messages WhatsApp en attente. Ouvrez chacun dans WhatsApp, appuyez sur Envoyer, puis marquez-le comme envoyé ici. Seuls les patients qui ont accepté les messages WhatsApp apparaissent.",
+    "empty": "Rien à envoyer pour le moment.",
+    "open": "Ouvrir dans WhatsApp",
+    "sent": "Marquer comme envoyé",
+    "skip": "Ne pas envoyer",
+    "skipQuestion": "Retirer ce message sans l'envoyer ?",
+    "kinds": {
+      "appointment_confirmed": "Confirmation de rendez-vous",
+      "appointment_received": "Demande reçue",
+      "appointment_reminder": "Rappel, la veille",
+      "appointment_rescheduled": "Nouvel horaire",
+      "appointment_cancelled": "Annulation"
+    }
+  },
+  "whatsapp": {
+    "templates": {
+      "appointment_confirmed": "Bonjour {name}, votre rendez-vous avec {practitioner} ({clinic}) est confirmé pour le {date} à {time}.",
+      "appointment_received": "Bonjour {name}, {clinic} a bien reçu votre demande de rendez-vous pour le {date} à {time}. Nous la confirmerons bientôt.",
+      "appointment_reminder": "Bonjour {name}, rappel de votre rendez-vous avec {practitioner} ({clinic}) le {date} à {time}. Si vous ne pouvez pas venir, merci de nous prévenir.",
+      "appointment_rescheduled": "Bonjour {name}, votre rendez-vous avec {practitioner} ({clinic}) est déplacé au {date} à {time}.",
+      "appointment_cancelled": "Bonjour {name}, votre rendez-vous du {date} à {time} ({clinic}) est annulé."
+    }
   },
   "appointments": {
     "title": "Rendez-vous",

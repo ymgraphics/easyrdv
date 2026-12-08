@@ -4,11 +4,13 @@
 import { and, count, desc, eq, gt, gte, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import * as schema from "./schema";
-import { ACTIVE_STATUSES, appointment, appointmentEvent, appointmentSlot, patient, practitioner, service, timeOff, weeklyHours, whatsappConsent } from "./schema";
+import { ACTIVE_STATUSES, appointment, appointmentEvent, appointmentSlot, notificationMessage, patient, practitioner, service, timeOff, weeklyHours, whatsappConsent } from "./schema";
 
 export type Db = DrizzleD1Database<typeof schema>;
 export type AppointmentStatus = (typeof schema.APPOINTMENT_STATUSES)[number];
 export type AppointmentSource = (typeof schema.APPOINTMENT_SOURCES)[number];
+/** The WhatsApp messages a patient can get about a visit. Each has a default text in the translation files. */
+export type MessageKey = "appointment_confirmed" | "appointment_received" | "appointment_reminder" | "appointment_rescheduled" | "appointment_cancelled";
 type Actor = { type: "user"; userId: string } | { type: "patient" } | { type: "system" };
 
 type ServiceInput = {
@@ -321,6 +323,100 @@ export function clinicDb(db: Db, clinicId: string) {
     },
 
     // Whole-clinic closures only (practitioner_id null) until a clinic can have several practitioners.
+    // The WhatsApp outbox. Each row is one message waiting for staff to send it by hand.
+    // shortcut: written right after the appointment change, not inside its batch. The
+    // idempotency key makes a repeat harmless. Move into the batch with the automatic sender.
+    notifications: (() => {
+      const DAY = 86_400_000;
+      const visit = async (appointmentId: string) =>
+        (
+          await db
+            .select({ patientId: appointment.patientId, startAt: appointment.startAt, status: appointment.status, locale: patient.locale })
+            .from(appointment)
+            .innerJoin(patient, eq(patient.id, appointment.patientId))
+            .where(and(eq(appointment.id, appointmentId), eq(appointment.clinicId, clinicId)))
+        )[0];
+
+      /** Queues one message, only when the patient's latest answer to the WhatsApp box was yes. */
+      async function enqueue(appointmentId: string, templateKey: MessageKey, dueAt = new Date()) {
+        const v = await visit(appointmentId);
+        if (!v) return false;
+        const [consent] = await db
+          .select({ optedIn: whatsappConsent.optedIn })
+          .from(whatsappConsent)
+          .where(and(eq(whatsappConsent.patientId, v.patientId), eq(whatsappConsent.clinicId, clinicId)))
+          .orderBy(desc(whatsappConsent.createdAt), desc(sql`rowid`))
+          .limit(1);
+        if (!consent?.optedIn) return false;
+        await db
+          .insert(notificationMessage)
+          .values({ clinicId, appointmentId, patientId: v.patientId, channel: "whatsapp", templateKey, locale: v.locale, sendingMode: "tap_to_send", status: "to_send", idempotencyKey: `${appointmentId}:${templateKey}`, dueAt })
+          .onConflictDoNothing();
+        return true;
+      }
+      // A reminder is skipped when the visit is less than a day away.
+      async function remind(appointmentId: string, now: number) {
+        const v = await visit(appointmentId);
+        if (v && v.startAt.getTime() - DAY > now) await enqueue(appointmentId, "appointment_reminder", new Date(v.startAt.getTime() - DAY));
+      }
+      const dropPending = (appointmentId: string) =>
+        db
+          .update(notificationMessage)
+          .set({ status: "cancelled" })
+          .where(and(eq(notificationMessage.appointmentId, appointmentId), eq(notificationMessage.clinicId, clinicId), eq(notificationMessage.status, "to_send")));
+
+      return {
+        enqueue,
+        /** After a booking: the confirmation now and a reminder 24 hours before. */
+        async booked(appointmentId: string, now = Date.now()) {
+          const v = await visit(appointmentId);
+          if (!v) return;
+          await enqueue(appointmentId, v.status === "pending" ? "appointment_received" : "appointment_confirmed");
+          await remind(appointmentId, now);
+        },
+        /** After a move: nothing more is sent about the old time. */
+        async rescheduled(oldId: string, newId: string, now = Date.now()) {
+          await dropPending(oldId);
+          await enqueue(newId, "appointment_rescheduled");
+          await remind(newId, now);
+        },
+        async cancelled(appointmentId: string) {
+          await dropPending(appointmentId);
+          await enqueue(appointmentId, "appointment_cancelled");
+        },
+        /** Messages whose time has come, oldest first. */
+        // shortcut: 100 at most, add paging if a clinic ever lets the queue grow that long
+        due: (now = new Date()) =>
+          db
+            .select({
+              id: notificationMessage.id,
+              templateKey: notificationMessage.templateKey,
+              locale: notificationMessage.locale,
+              appointmentId: appointment.id,
+              startAt: appointment.startAt,
+              patient: patient.fullName,
+              phone: patient.phone,
+              practitioner: practitioner.displayName,
+            })
+            .from(notificationMessage)
+            .innerJoin(appointment, eq(appointment.id, notificationMessage.appointmentId))
+            .innerJoin(patient, eq(patient.id, appointment.patientId))
+            .innerJoin(practitioner, eq(practitioner.id, appointment.practitionerId))
+            .where(and(eq(notificationMessage.clinicId, clinicId), eq(notificationMessage.status, "to_send"), lt(notificationMessage.dueAt, new Date(now.getTime() + 1))))
+            .orderBy(notificationMessage.dueAt)
+            .limit(100),
+        /** Staff sent the message, or chose not to. True when a waiting message of this clinic was changed. */
+        async settle(id: string, outcome: "sent" | "skipped") {
+          const changed = await db
+            .update(notificationMessage)
+            .set({ status: outcome, sentAt: outcome === "sent" ? new Date() : null })
+            .where(and(eq(notificationMessage.id, id), eq(notificationMessage.clinicId, clinicId), eq(notificationMessage.status, "to_send")))
+            .returning({ id: notificationMessage.id });
+          return changed.length > 0;
+        },
+      };
+    })(),
+
     timeOff: {
       list: () => db.select().from(timeOff).where(eq(timeOff.clinicId, clinicId)).orderBy(timeOff.startDate),
       add: (input: { startDate: string; endDate: string; reason?: string }) => db.insert(timeOff).values({ clinicId, ...input }),

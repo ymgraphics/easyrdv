@@ -24,6 +24,8 @@ export async function setAppointmentStatus(id: string, status: string) {
   // Only the next steps of a visit are allowed: a cancelled visit cannot be checked in, and so on.
   if (!current || !STAFF_MOVES[current.status]?.includes(input.data.status)) return { ok: false };
   const ok = await scoped.appointments.setStatus(input.data.id, input.data.status, { type: "user", userId: user.id });
+  if (ok && input.data.status === "cancelled_by_clinic") await scoped.notifications.cancelled(input.data.id);
+  if (ok && input.data.status === "confirmed") await scoped.notifications.enqueue(input.data.id, "appointment_confirmed");
   return { ok };
 }
 
@@ -124,7 +126,7 @@ export async function createAppointment(form: FormData): Promise<SetupResult> {
   const patient = await scoped.patients.byPhone({ fullName: known?.name ?? input.data.name, phone: phone.number, locale });
 
   try {
-    await scoped.appointments.book({
+    const id = await scoped.appointments.book({
       practitionerId: practitioner.id,
       serviceId: input.data.serviceId,
       patientId: patient.id,
@@ -134,6 +136,8 @@ export async function createAppointment(form: FormData): Promise<SetupResult> {
       firstVisit: !known,
       actor: { type: "user", userId: user.id },
     });
+    // Only reaches a patient who agreed to WhatsApp messages on an earlier booking.
+    await scoped.notifications.booked(id);
   } catch (e) {
     return fail(e instanceof BookingError && e.code === "slot_taken" ? "slotTaken" : "invalidAppointment");
   }

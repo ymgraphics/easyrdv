@@ -316,3 +316,70 @@ describe("double booking", () => {
     await expect(book(a, "09:03")).rejects.toMatchObject({ code: "not_on_grid" });
   });
 });
+
+describe("whatsapp outbox", () => {
+  const farFuture = new Date("2028-01-01T00:00:00Z");
+  const keys = async (c: Clinic, now = farFuture) => (await c.scoped.notifications.due(now)).map((m) => m.templateKey);
+
+  it("queues nothing for a patient who did not agree, or who withdrew", async () => {
+    const id = await book(a, "09:00");
+    await a.scoped.notifications.booked(id);
+    expect(await keys(a)).toEqual([]);
+    await a.scoped.patients.recordConsent(a.patientId, true, "yes");
+    await a.scoped.patients.recordConsent(a.patientId, false, "no");
+    await a.scoped.notifications.booked(id);
+    expect(await keys(a)).toEqual([]);
+  });
+
+  it("queues the confirmation now and the reminder 24 hours before, once", async () => {
+    await a.scoped.patients.recordConsent(a.patientId, true, "yes");
+    const id = await book(a, "09:00");
+    await a.scoped.notifications.booked(id);
+    await a.scoped.notifications.booked(id); // a repeat changes nothing
+    expect(await keys(a, new Date())).toEqual(["appointment_confirmed"]);
+    expect(await keys(a, new Date(at("09:00").getTime() - 86_400_000 - 1))).toEqual(["appointment_confirmed"]);
+    expect(await keys(a, new Date(at("09:00").getTime() - 86_400_000))).toEqual(["appointment_confirmed", "appointment_reminder"]);
+  });
+
+  it("skips the reminder when the visit is less than a day away", async () => {
+    await a.scoped.patients.recordConsent(a.patientId, true, "yes");
+    const id = await book(a, "09:00");
+    await a.scoped.notifications.booked(id, at("09:00").getTime() - 3_600_000);
+    expect(await keys(a)).toEqual(["appointment_confirmed"]);
+  });
+
+  it("moves the reminder with the visit and drops what was waiting for the old time", async () => {
+    await a.scoped.patients.recordConsent(a.patientId, true, "yes");
+    const oldId = await book(a, "09:00");
+    await a.scoped.notifications.booked(oldId);
+    const newId = await a.scoped.appointments.reschedule(oldId, at("11:00"), { type: "patient" });
+    await a.scoped.notifications.rescheduled(oldId, newId);
+    const due = await a.scoped.notifications.due(farFuture);
+    expect(due.map((m) => [m.templateKey, m.startAt.toISOString()])).toEqual([
+      ["appointment_rescheduled", at("11:00").toISOString()],
+      ["appointment_reminder", at("11:00").toISOString()],
+    ]);
+  });
+
+  it("replaces waiting messages with one cancellation notice", async () => {
+    await a.scoped.patients.recordConsent(a.patientId, true, "yes");
+    const id = await book(a, "09:00");
+    await a.scoped.notifications.booked(id);
+    await a.scoped.appointments.setStatus(id, "cancelled_by_clinic", { type: "system" });
+    await a.scoped.notifications.cancelled(id);
+    expect(await keys(a)).toEqual(["appointment_cancelled"]);
+  });
+
+  it("lets only the message's own clinic see it or mark it sent", async () => {
+    await a.scoped.patients.recordConsent(a.patientId, true, "yes");
+    const id = await book(a, "09:00");
+    await a.scoped.notifications.booked(id);
+    const [message] = await a.scoped.notifications.due();
+    expect(await keys(b)).toEqual([]);
+    expect(await b.scoped.notifications.enqueue(id, "appointment_cancelled")).toBe(false);
+    expect(await b.scoped.notifications.settle(message.id, "sent")).toBe(false);
+    expect(await a.scoped.notifications.settle(message.id, "sent")).toBe(true);
+    expect(await a.scoped.notifications.settle(message.id, "sent")).toBe(false); // already sent
+    expect(await keys(a, new Date())).toEqual([]);
+  });
+});

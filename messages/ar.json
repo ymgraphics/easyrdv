@@ -1,7 +1,7 @@
 {
   "app": { "name": "easyrdv", "tagline": "حجز المواعيد عبر الإنترنت للأطباء، مع تذكيرات واتساب." },
   "language": { "label": "اللغة", "fr": "Français", "ar": "العربية", "en": "English" },
-  "nav": { "main": "لوحة التحكم", "today": "اليوم", "calendar": "التقويم", "appointments": "المواعيد", "patients": "المرضى", "services": "الخدمات", "availability": "أوقات العمل", "team": "الفريق", "signOut": "تسجيل الخروج" },
+  "nav": { "main": "لوحة التحكم", "today": "اليوم", "calendar": "التقويم", "toSend": "للإرسال", "appointments": "المواعيد", "patients": "المرضى", "services": "الخدمات", "availability": "أوقات العمل", "team": "الفريق", "signOut": "تسجيل الخروج" },
   "setup": {
     "saved": "تم الحفظ",
     "errors": {
@@ -274,6 +274,31 @@
     "by": { "user": "من طرف العيادة", "patient": "من طرف المريض", "system": "تلقائي" },
     "moves": { "confirmed": "تأكيد", "checked_in": "تسجيل الحضور", "completed": "إنهاء", "no_show": "لم يحضر", "cancelled_by_clinic": "إلغاء الموعد" },
     "cancelQuestion": "إلغاء هذا الموعد؟ سيصبح وقته متاحا من جديد."
+  },
+  "toSend": {
+    "title": "للإرسال",
+    "lead": "رسائل واتساب في انتظارك. افتح كل رسالة في واتساب واضغط إرسال هناك، ثم علّمها هنا كمرسلة. يظهر فقط المرضى الذين وافقوا على رسائل واتساب.",
+    "empty": "لا شيء للإرسال الآن.",
+    "open": "فتح في واتساب",
+    "sent": "تعليم كمرسلة",
+    "skip": "عدم الإرسال",
+    "skipQuestion": "إزالة هذه الرسالة دون إرسالها؟",
+    "kinds": {
+      "appointment_confirmed": "تأكيد الموعد",
+      "appointment_received": "تم استلام الطلب",
+      "appointment_reminder": "تذكير قبل يوم",
+      "appointment_rescheduled": "وقت جديد",
+      "appointment_cancelled": "إلغاء"
+    }
+  },
+  "whatsapp": {
+    "templates": {
+      "appointment_confirmed": "مرحبا {name}، تم تأكيد موعدك في {clinic} مع {practitioner} يوم {date} على الساعة {time}.",
+      "appointment_received": "مرحبا {name}، استلمت {clinic} طلب موعدك ليوم {date} على الساعة {time}. سنؤكده قريبا.",
+      "appointment_reminder": "مرحبا {name}، تذكير بموعدك في {clinic} مع {practitioner} يوم {date} على الساعة {time}. إذا تعذر عليك الحضور، يرجى إخبارنا.",
+      "appointment_rescheduled": "مرحبا {name}، تم تغيير موعدك في {clinic} مع {practitioner} إلى يوم {date} على الساعة {time}.",
+      "appointment_cancelled": "مرحبا {name}، تم إلغاء موعدك في {clinic} يوم {date} على الساعة {time}."
+    }
   },
   "appointments": {
     "title": "المواعيد",
