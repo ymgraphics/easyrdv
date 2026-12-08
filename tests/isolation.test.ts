@@ -3,6 +3,7 @@ import { createClient } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
 import { beforeEach, describe, expect, it } from "vitest";
 import * as schema from "@/server/db/schema";
+import { allow } from "@/server/db/limit";
 import { BookingError, clinicDb, type ClinicDb, type Db } from "@/server/db/scoped";
 
 // The same SQL migrations that run on D1, applied to an in-memory SQLite database.
@@ -55,10 +56,11 @@ const book = (c: Clinic, time: string, on: ClinicDb = c.scoped) =>
     actor: { type: "system" },
   });
 
+let db: Db;
 let a: Clinic;
 let b: Clinic;
 beforeEach(async () => {
-  const db = await freshDb();
+  db = await freshDb();
   a = await makeClinic(db, "clinic-a");
   b = await makeClinic(db, "clinic-b");
 });
@@ -138,6 +140,74 @@ describe("public booking", () => {
     await a.scoped.appointments.setStatus(id, "cancelled_by_patient", { type: "patient" });
     expect(await a.scoped.patients.activeCount(a.patientId)).toBe(1);
     expect(await b.scoped.patients.activeCount(a.patientId)).toBe(0);
+  });
+});
+
+describe("reschedule and holds", () => {
+  const tokenBooking = (c: Clinic, time: string) =>
+    c.scoped.appointments.book({ practitionerId: c.practitionerId, serviceId: c.serviceId, patientId: c.patientId, startAt: at(time), status: "confirmed", source: "public_link", manageTokenHash: "tok", actor: { type: "patient" } });
+
+  it("moves a visit, frees the old time and keeps the manage link", async () => {
+    const old = await tokenBooking(a, "09:00");
+    const moved = await a.scoped.appointments.reschedule(old, at("11:00"), { type: "patient" });
+    const statuses = Object.fromEntries((await a.scoped.statusesOf([old, moved])).map((r) => [r.id, r.status]));
+    expect(statuses).toEqual({ [old]: "rescheduled", [moved]: "confirmed" });
+    await book(a, "09:00"); // the old time is free again
+    await expect(book(a, "11:00")).rejects.toMatchObject({ code: "slot_taken" });
+  });
+
+  it("can move a visit onto part of its own old time", async () => {
+    const long = await a.scoped.services.create({ name: { fr: "Bilan" }, durationMinutes: 60 });
+    const old = await a.scoped.appointments.book({ practitionerId: a.practitionerId, serviceId: long, patientId: a.patientId, startAt: at("09:00"), status: "confirmed", source: "staff", actor: { type: "system" } });
+    await a.scoped.appointments.reschedule(old, at("09:30"), { type: "patient" });
+    await book(a, "09:00");
+    await expect(book(a, "10:00")).rejects.toMatchObject({ code: "slot_taken" });
+  });
+
+  it("changes nothing when the new time is taken", async () => {
+    const old = await tokenBooking(a, "09:00");
+    await book(a, "11:00");
+    await expect(a.scoped.appointments.reschedule(old, at("11:00"), { type: "patient" })).rejects.toMatchObject({ code: "slot_taken" });
+    expect(await a.scoped.statusesOf([old])).toEqual([{ id: old, status: "confirmed" }]);
+    await expect(book(a, "09:00")).rejects.toMatchObject({ code: "slot_taken" });
+  });
+
+  it("does not let another clinic move a visit", async () => {
+    const old = await tokenBooking(a, "09:00");
+    await expect(b.scoped.appointments.reschedule(old, at("11:00"), { type: "patient" })).rejects.toMatchObject({ code: "not_found" });
+  });
+
+  it("holds a time for one visitor only, until they book or it expires", async () => {
+    const range = [at("00:00"), at("23:00")] as const;
+    const hold = await a.scoped.holds.place(a.practitionerId, a.serviceId, at("09:00"));
+    expect(hold).toBeTruthy();
+    expect(await a.scoped.holds.place(a.practitionerId, a.serviceId, at("09:00"))).toBeUndefined();
+    await expect(book(a, "09:00")).rejects.toMatchObject({ code: "slot_taken" });
+    // Others see the time as busy; the holder still sees it free.
+    expect((await a.scoped.availability(a.practitionerId, ...range)).busy.size).toBe(6);
+    expect((await a.scoped.availability(a.practitionerId, ...range, { holdToken: hold })).busy.size).toBe(0);
+
+    const id = await a.scoped.appointments.book({ practitionerId: a.practitionerId, serviceId: a.serviceId, patientId: a.patientId, startAt: at("09:00"), status: "confirmed", source: "public_link", holdToken: hold, actor: { type: "patient" } });
+    expect(id).toBeTruthy();
+
+    const stale = await a.scoped.holds.place(a.practitionerId, a.serviceId, at("14:00"), -1); // already expired
+    expect(stale).toBeTruthy();
+    expect((await a.scoped.availability(a.practitionerId, ...range, { appointmentId: id })).busy.size).toBe(0);
+    await book(a, "14:00");
+  });
+
+  it("refuses a hold on another clinic's practitioner", async () => {
+    await expect(b.scoped.holds.place(a.practitionerId, b.serviceId, at("09:00"))).rejects.toMatchObject({ code: "not_found" });
+  });
+});
+
+describe("rate limit", () => {
+  it("allows a number of calls per window, per key", async () => {
+    const calls = [];
+    for (let i = 0; i < 4; i++) calls.push(await allow(db, "booking:x", 3, 1000, 5000 + i));
+    expect(calls).toEqual([true, true, true, false]);
+    expect(await allow(db, "booking:y", 3, 1000, 5004)).toBe(true);
+    expect(await allow(db, "booking:x", 3, 1000, 6000)).toBe(true); // a new window
   });
 });
 

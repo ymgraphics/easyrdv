@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
+import { Alert } from "@/components/arc/alert/alert";
+import { Button } from "@/components/arc/button/button";
 import { BookingForm } from "@/components/booking/booking-form";
 import { BookingShell } from "@/components/booking/booking-shell";
 import styles from "@/components/booking/booking.module.css";
 import { Link } from "@/i18n/navigation";
 import { addDaysTo, daySlots, localDate } from "@/lib/slots";
-import { bookingContext } from "@/server/booking/queries";
+import { rescheduleAppointment } from "@/server/booking/actions";
+import { bookingContext, canReschedule, managedAppointment } from "@/server/booking/queries";
 
 export const dynamic = "force-dynamic";
 
@@ -18,9 +21,10 @@ type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const ctx = await bookingContext((await params).slug);
-  return ctx ? { title: ctx.clinic.name } : {};
+  // A reschedule address carries the manage token: keep it out of referrers and search engines.
+  return ctx ? { title: ctx.clinic.name, referrer: "no-referrer", robots: { index: !("reschedule" in (await searchParams)) } } : {};
 }
 
 // Every step is a plain link that adds one choice to the address, so choosing a service, a day
@@ -30,7 +34,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
   setRequestLocale(locale);
   const ctx = await bookingContext(slug);
   if (!ctx) notFound();
-  const { clinic, services, practitioner, scoped } = ctx;
+  const { clinic, services, scoped } = ctx;
 
   const query = await searchParams;
   const one = (key: string) => (typeof query[key] === "string" ? (query[key] as string) : undefined);
@@ -42,10 +46,20 @@ export default async function BookingPage({ params, searchParams }: Props) {
   const priceOf = (s: (typeof services)[number]) =>
     s.priceMinor == null ? null : format.number(s.priceMinor / 100, { style: "currency", currency: clinic.currency });
 
-  const service = services.find((s) => s.id === one("service")) ?? (services.length === 1 ? services[0] : undefined);
-  const heading = <h1 className={styles.title}>{t("title")}</h1>;
+  // Reschedule mode: the manage link's token arrives in the address, and the service and
+  // practitioner are those of the existing appointment.
+  const token = one("reschedule");
+  const moving = token ? await managedAppointment(slug, token) : undefined;
+  if (token && (!moving || !canReschedule(moving.appointment, clinic.bookingRules, Date.now()))) notFound();
+  const all = moving ? await scoped.services.list() : services;
+  const practitioner = moving ? { id: moving.appointment.practitionerId, displayName: moving.appointment.practitioner } : ctx.practitioner;
 
-  if (!practitioner || services.length === 0) {
+  const service = moving
+    ? all.find((s) => s.id === moving.appointment.serviceId)
+    : (services.find((s) => s.id === one("service")) ?? (services.length === 1 ? services[0] : undefined));
+  const heading = <h1 className={styles.title}>{t(moving ? "reschedule.title" : "title")}</h1>;
+
+  if (!practitioner || all.length === 0) {
     return (
       <BookingShell clinicName={clinic.name} href={{ pathname: path }}>
         {heading}
@@ -79,12 +93,14 @@ export default async function BookingPage({ params, searchParams }: Props) {
   const asked = one("from");
   const from = asked && /^\d{4}-\d{2}-\d{2}$/.test(asked) && asked > today && asked <= lastDay ? asked : today;
   const dates = Array.from({ length: WINDOW }, (_, i) => addDaysTo(from, i));
-  const availability = await scoped.availability(practitioner.id, new Date(`${from}T00:00:00Z`), new Date(`${dates[WINDOW - 1]}T23:59:59Z`));
+  const availability = await scoped.availability(practitioner.id, new Date(`${from}T00:00:00Z`), new Date(`${dates[WINDOW - 1]}T23:59:59Z`), { appointmentId: moving?.appointment.id });
   const days = dates.map((date) => ({ date, slots: daySlots(date, tz, availability, service, clinic.bookingRules, now) }));
 
-  const base = { service: service.id, ...(from === today ? {} : { from }) };
+  const base = { ...(token ? { reschedule: token } : { service: service.id }), ...(from === today ? {} : { from }) };
+  // A time someone is only holding still opens the details step: the hold may be this visitor's own.
+  const unbooked = { ...availability, busy: availability.booked };
   const time = Number(one("time"));
-  const chosen = days.some((d) => d.slots.includes(time)) ? time : undefined;
+  const chosen = dates.some((date) => daySlots(date, tz, unbooked, service, clinic.bookingRules, now).includes(time)) ? time : undefined;
   const day = days.find((d) => d.date === one("day") && d.slots.length) ?? days.find((d) => d.slots.length);
   const here = { pathname: path, query: { ...base, ...(day ? { day: day.date } : {}), ...(chosen ? { time: String(chosen) } : {}) } };
 
@@ -99,14 +115,21 @@ export default async function BookingPage({ params, searchParams }: Props) {
         <dt>{t("summary.with")}</dt>
         <dd>{practitioner.displayName}</dd>
       </div>
+      {moving ? (
+        <div>
+          <dt>{t("reschedule.current")}</dt>
+          <dd>{format.dateTime(moving.appointment.startAt, { dateStyle: "full", timeStyle: "short", timeZone: tz })}</dd>
+        </div>
+      ) : null}
       {chosen ? (
         <div>
-          <dt>{t("summary.when")}</dt>
+          <dt>{t(moving ? "reschedule.new" : "summary.when")}</dt>
           <dd>{format.dateTime(new Date(chosen), { dateStyle: "full", timeStyle: "short", timeZone: tz })}</dd>
         </div>
       ) : null}
     </dl>
   );
+  const taken = one("taken") ? <Alert tone="danger" title={t("errors.slotTaken")} /> : null;
 
   if (chosen) {
     return (
@@ -114,12 +137,19 @@ export default async function BookingPage({ params, searchParams }: Props) {
         {heading}
         {summary}
         <div className={styles.row}>
-          <h2 className={styles.step}>{t("steps.details")}</h2>
+          <h2 className={styles.step}>{t(moving ? "reschedule.confirm" : "steps.details")}</h2>
           <Link className={styles.link} href={{ pathname: path, query: { ...base, day: localDate(chosen, tz) } }}>
             {t("changeTime")}
           </Link>
         </div>
-        <BookingForm slug={slug} serviceId={service.id} startAt={chosen} />
+        {token ? (
+          <form action={rescheduleAppointment.bind(null, slug, token, chosen)} className={styles.form}>
+            <Button type="submit">{t("reschedule.submit")}</Button>
+          </form>
+        ) : (
+          // Keyed by the time, so choosing another time places a fresh hold.
+          <BookingForm key={chosen} slug={slug} serviceId={service.id} startAt={chosen} />
+        )}
       </BookingShell>
     );
   }
@@ -129,7 +159,12 @@ export default async function BookingPage({ params, searchParams }: Props) {
     <BookingShell clinicName={clinic.name} href={here}>
       {heading}
       {summary}
-      {services.length > 1 ? (
+      {taken}
+      {token ? (
+        <Link className={styles.link} href={`${path}/manage/${token}`}>
+          {t("reschedule.keep")}
+        </Link>
+      ) : services.length > 1 ? (
         <Link className={styles.link} href={path}>
           {t("changeService")}
         </Link>
@@ -162,14 +197,14 @@ export default async function BookingPage({ params, searchParams }: Props) {
       </ul>
       <div className={styles.row}>
         {from > today ? (
-          <Link className={styles.link} href={{ pathname: path, query: { service: service.id, from: addDaysTo(from, -WINDOW) } }}>
+          <Link className={styles.link} href={{ pathname: path, query: { ...base, from: addDaysTo(from, -WINDOW) } }}>
             {t("earlier")}
           </Link>
         ) : (
           <span />
         )}
         {later <= lastDay ? (
-          <Link className={styles.link} href={{ pathname: path, query: { service: service.id, from: later } }}>
+          <Link className={styles.link} href={{ pathname: path, query: { ...base, from: later } }}>
             {t("later")}
           </Link>
         ) : null}

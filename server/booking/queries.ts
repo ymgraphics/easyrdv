@@ -40,3 +40,7 @@ export async function managedAppointment(slug: string, token: string) {
 export function canCancel(a: { status: string; startAt: Date }, rules: BookingRules, now: number) {
   return (a.status === "pending" || a.status === "confirmed") && a.startAt.getTime() - now >= rules.cancelCutoffMinutes * 60_000;
 }
+
+export function canReschedule(a: { status: string; startAt: Date }, rules: BookingRules, now: number) {
+  return (a.status === "pending" || a.status === "confirmed") && a.startAt.getTime() - now >= rules.rescheduleCutoffMinutes * 60_000;
+}

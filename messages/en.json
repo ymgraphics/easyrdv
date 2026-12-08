@@ -103,6 +103,9 @@
     "later": "Later dates",
     "noSlots": "No free time on these dates. Try later dates.",
     "timezone": "Times are shown in the clinic's time zone: {zone}.",
+    "held": "This time is kept for you for 5 minutes.",
+    "notHeld": "Someone else may be booking this time right now. You can still try, or choose another time.",
+    "reschedule": { "title": "Change your appointment", "current": "Current time", "new": "New time", "confirm": "Confirm the new time", "submit": "Move my appointment", "keep": "Keep my current time" },
     "fields": { "name": "Full name", "phone": "Mobile number", "firstVisit": "This is my first visit to this clinic" },
     "hints": { "phone": "For example 0612 345 678, or +33 6 12 34 56 78 from abroad." },
     "consent": {
@@ -116,20 +119,23 @@
       "slotTaken": "This time was just taken. Go back and choose another time.",
       "tooMany": "You already have the maximum number of upcoming appointments. Cancel one, or call the clinic.",
       "blocked": "Online booking is not available for this number. Call the clinic to book.",
-      "failed": "We could not book this appointment. Try again."
+      "failed": "We could not book this appointment. Try again.",
+      "tooFast": "Too many attempts from this connection. Wait 10 minutes, or call the clinic."
     },
     "manage": {
       "title": "Your appointment",
       "confirmed": { "title": "Your appointment is booked", "body": "The clinic is expecting you. You do not need to do anything else." },
       "pending": { "title": "Request sent", "body": "The clinic still has to confirm this appointment." },
       "cancelled": { "title": "This appointment is cancelled", "body": "The time has been released for other patients." },
-      "keepLink": "Save this page's address. It is the only way to cancel online.",
+      "keepLink": "Save this page's address. It is the only way to change or cancel online.",
       "cancel": "Cancel this appointment",
       "cancelQuestion": "Cancel this appointment? The time will be offered to other patients.",
       "cancelYes": "Yes, cancel it",
       "cancelNo": "No, keep it",
       "tooLate": "It is too late to cancel online (less than {hours, plural, one {# hour} other {# hours}} before). Call the clinic.",
-      "bookAgain": "Book a new appointment"
+      "bookAgain": "Book a new appointment",
+      "calendar": "Add to my calendar",
+      "reschedule": "Change time"
     }
   },
   "status": {

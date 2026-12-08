@@ -19,6 +19,23 @@ type ServiceInput = {
   bookableOnline?: boolean;
 };
 
+type Statement = Parameters<Db["batch"]>[0][number];
+type NewVisit = {
+  practitionerId: string;
+  serviceId: string;
+  patientId: string;
+  startAt: Date;
+  status: "pending" | "confirmed";
+  source: AppointmentSource;
+  firstVisit?: boolean;
+  /** SHA-256 of the manage-link token. The link stops working when the visit ends. */
+  manageTokenHash?: string;
+  /** The booking page's own hold on this time, released as the visit is written. */
+  holdToken?: string;
+  rescheduledFromId?: string;
+  actor: Actor;
+};
+
 const UNIT = 5 * 60_000;
 const self = sql`${patient}.${sql.identifier("id")}`;
 const isActive = (s: AppointmentStatus) => (ACTIVE_STATUSES as readonly string[]).includes(s);
@@ -48,6 +65,76 @@ export function clinicDb(db: Db, clinicId: string) {
       .innerJoin(service, eq(service.id, appointment.serviceId))
       .innerJoin(practitioner, eq(practitioner.id, appointment.practitionerId));
 
+  const by = (actor: Actor) => ({ actorType: actor.type, actorUserId: actor.type === "user" ? actor.userId : null });
+  // Expired holds no longer block anyone.
+  const dropExpiredHolds = (practitionerId: string) =>
+    db.delete(appointmentSlot).where(and(eq(appointmentSlot.practitionerId, practitionerId), lt(appointmentSlot.holdExpiresAt, new Date())));
+  // D1 allows 100 bound values per statement, so a long visit is written 12 units at a time.
+  const insertSlots = (rows: (typeof appointmentSlot.$inferInsert)[]) =>
+    Array.from({ length: Math.ceil(rows.length / 12) }, (_, i) => db.insert(appointmentSlot).values(rows.slice(i * 12, i * 12 + 12)));
+  const run = async (statements: Statement[]) => {
+    try {
+      await db.batch(statements as [Statement, ...Statement[]]);
+    } catch (e) {
+      // The primary key (practitioner, slot start) rejects any overlap and rolls the whole batch back.
+      const text = `${e} ${(e as { cause?: unknown }).cause ?? ""}`;
+      if (/UNIQUE|PRIMARY KEY/i.test(text)) throw new BookingError("slot_taken");
+      throw e;
+    }
+  };
+
+  /** The practitioner and service, checked to be this clinic's, and the 5-minute units a visit at `start` occupies. */
+  async function span(practitionerId: string, serviceId: string, start: number) {
+    const [[doc], [svc]] = await Promise.all([
+      db.select({ id: practitioner.id }).from(practitioner).where(and(eq(practitioner.id, practitionerId), eq(practitioner.clinicId, clinicId))),
+      db.select().from(service).where(and(eq(service.id, serviceId), eq(service.clinicId, clinicId))),
+    ]);
+    if (!doc || !svc) throw new BookingError("not_found");
+    const end = start + svc.durationMinutes * 60_000;
+    const from = start - svc.bufferBeforeMinutes * 60_000;
+    const to = end + svc.bufferAfterMinutes * 60_000;
+    if (from % UNIT !== 0 || to % UNIT !== 0) throw new BookingError("not_on_grid");
+    const units: Date[] = [];
+    for (let t = from; t < to; t += UNIT) units.push(new Date(t));
+    return { svc, end, units };
+  }
+
+  /** Writes the appointment, its slot rows and its first event in one atomic batch, after `first`. */
+  async function insertVisit(input: NewVisit, first: Statement[] = []) {
+    const start = input.startAt.getTime();
+    const [{ svc, end, units }, [pat]] = await Promise.all([
+      span(input.practitionerId, input.serviceId, start),
+      db.select({ id: patient.id }).from(patient).where(and(eq(patient.id, input.patientId), eq(patient.clinicId, clinicId))),
+    ]);
+    if (!pat) throw new BookingError("not_found");
+    const id = crypto.randomUUID();
+    await run([
+      dropExpiredHolds(input.practitionerId),
+      // The patient's own hold gives way to the booking it was keeping the time for.
+      ...(input.holdToken ? [db.delete(appointmentSlot).where(and(eq(appointmentSlot.holdToken, input.holdToken), eq(appointmentSlot.clinicId, clinicId)))] : []),
+      ...first,
+      db.insert(appointment).values({
+        id,
+        clinicId,
+        practitionerId: input.practitionerId,
+        serviceId: svc.id,
+        patientId: pat.id,
+        startAt: new Date(start),
+        endAt: new Date(end),
+        status: input.status,
+        source: input.source,
+        firstVisit: input.firstVisit,
+        priceMinorSnapshot: svc.priceMinor,
+        manageTokenHash: input.manageTokenHash,
+        manageTokenExpiresAt: input.manageTokenHash ? new Date(end) : null,
+        rescheduledFromId: input.rescheduledFromId,
+      }),
+      ...insertSlots(units.map((slotStart) => ({ practitionerId: input.practitionerId, slotStart, clinicId, appointmentId: id }))),
+      db.insert(appointmentEvent).values({ clinicId, appointmentId: id, toStatus: input.status, ...by(input.actor) }),
+    ]);
+    return id;
+  }
+
   return {
     appointments: {
       between: (from: Date, to: Date) =>
@@ -59,71 +146,36 @@ export function clinicDb(db: Db, clinicId: string) {
       recent: () => appointmentRows().where(eq(appointment.clinicId, clinicId)).orderBy(desc(appointment.startAt)).limit(200),
 
       /** Books a visit. The slot rows and the appointment are written in one atomic batch. */
-      async book(input: {
-        practitionerId: string;
-        serviceId: string;
-        patientId: string;
-        startAt: Date;
-        status: "pending" | "confirmed";
-        source: AppointmentSource;
-        firstVisit?: boolean;
-        /** SHA-256 of the manage-link token. The link stops working when the visit ends. */
-        manageTokenHash?: string;
-        actor: Actor;
-      }) {
-        const [[doc], [svc], [pat]] = await Promise.all([
-          db.select({ id: practitioner.id }).from(practitioner).where(and(eq(practitioner.id, input.practitionerId), eq(practitioner.clinicId, clinicId))),
-          db.select().from(service).where(and(eq(service.id, input.serviceId), eq(service.clinicId, clinicId))),
-          db.select({ id: patient.id }).from(patient).where(and(eq(patient.id, input.patientId), eq(patient.clinicId, clinicId))),
-        ]);
-        if (!doc || !svc || !pat) throw new BookingError("not_found");
+      book: (input: NewVisit) => insertVisit(input),
 
-        const start = input.startAt.getTime();
-        const end = start + svc.durationMinutes * 60_000;
-        const from = start - svc.bufferBeforeMinutes * 60_000;
-        const to = end + svc.bufferAfterMinutes * 60_000;
-        if (from % UNIT !== 0 || to % UNIT !== 0) throw new BookingError("not_on_grid");
-
-        const id = crypto.randomUUID();
-        const slots: (typeof appointmentSlot.$inferInsert)[] = [];
-        for (let t = from; t < to; t += UNIT) slots.push({ practitionerId: doc.id, slotStart: new Date(t), clinicId, appointmentId: id });
-
-        try {
-          await db.batch([
-            // Expired holds on these units no longer block anyone.
-            db.delete(appointmentSlot).where(and(eq(appointmentSlot.practitionerId, doc.id), lt(appointmentSlot.holdExpiresAt, new Date()))),
-            db.insert(appointment).values({
-              id,
-              clinicId,
-              practitionerId: doc.id,
-              serviceId: svc.id,
-              patientId: pat.id,
-              startAt: new Date(start),
-              endAt: new Date(end),
-              status: input.status,
-              source: input.source,
-              firstVisit: input.firstVisit,
-              priceMinorSnapshot: svc.priceMinor,
-              manageTokenHash: input.manageTokenHash,
-              manageTokenExpiresAt: input.manageTokenHash ? new Date(end) : null,
-            }),
-            // The primary key (practitioner, slot start) rejects any overlap and rolls the batch back.
-            // D1 allows 100 bound values per statement, so a long visit is written 12 units at a time.
-            ...Array.from({ length: Math.ceil(slots.length / 12) }, (_, i) => db.insert(appointmentSlot).values(slots.slice(i * 12, i * 12 + 12))),
-            db.insert(appointmentEvent).values({
-              clinicId,
-              appointmentId: id,
-              toStatus: input.status,
-              actorType: input.actor.type,
-              actorUserId: input.actor.type === "user" ? input.actor.userId : null,
-            }),
-          ]);
-        } catch (e) {
-          const text = `${e} ${(e as { cause?: unknown }).cause ?? ""}`;
-          if (/UNIQUE|PRIMARY KEY/i.test(text)) throw new BookingError("slot_taken");
-          throw e;
-        }
-        return id;
+      /**
+       * Moves a visit to another time, in one atomic batch: the old row becomes "rescheduled"
+       * and frees its time, and a new row takes over the manage link. If the new time is taken,
+       * nothing changes.
+       */
+      async reschedule(id: string, startAt: Date, actor: Actor) {
+        const mine = and(eq(appointment.id, id), eq(appointment.clinicId, clinicId));
+        const [old] = await db.select().from(appointment).where(mine);
+        if (!old || (old.status !== "pending" && old.status !== "confirmed")) throw new BookingError("not_found");
+        return insertVisit(
+          {
+            practitionerId: old.practitionerId,
+            serviceId: old.serviceId,
+            patientId: old.patientId,
+            startAt,
+            status: old.status,
+            source: old.source,
+            firstVisit: old.firstVisit ?? undefined,
+            manageTokenHash: old.manageTokenHash ?? undefined,
+            rescheduledFromId: id,
+            actor,
+          },
+          [
+            db.update(appointment).set({ status: "rescheduled", manageTokenHash: null }).where(mine),
+            db.delete(appointmentSlot).where(and(eq(appointmentSlot.appointmentId, id), eq(appointmentSlot.clinicId, clinicId))),
+            db.insert(appointmentEvent).values({ clinicId, appointmentId: id, fromStatus: old.status, toStatus: "rescheduled", ...by(actor) }),
+          ],
+        );
       },
 
       /** The one appointment a manage link opens, or nothing once the link has expired. */
@@ -131,7 +183,10 @@ export function clinicDb(db: Db, clinicId: string) {
         const [row] = await db
           .select({
             id: appointment.id,
+            practitionerId: appointment.practitionerId,
+            serviceId: appointment.serviceId,
             startAt: appointment.startAt,
+            endAt: appointment.endAt,
             status: appointment.status,
             service: service.name,
             practitioner: practitioner.displayName,
@@ -267,7 +322,26 @@ export function clinicDb(db: Db, clinicId: string) {
     },
 
     /** Everything lib/slots.ts needs to list one practitioner's free times between two instants. */
-    async availability(practitionerId: string, from: Date, to: Date) {
+    // A 5-minute hold: the same rows a visit would own, with an expiry instead of an appointment.
+    holds: {
+      /** A token for the hold, or nothing when any of the time is already taken or held. */
+      async place(practitionerId: string, serviceId: string, startAt: Date, minutes = 5) {
+        const { units } = await span(practitionerId, serviceId, startAt.getTime());
+        const holdToken = crypto.randomUUID();
+        const holdExpiresAt = new Date(Date.now() + minutes * 60_000);
+        try {
+          await run([dropExpiredHolds(practitionerId), ...insertSlots(units.map((slotStart) => ({ practitionerId, slotStart, clinicId, holdToken, holdExpiresAt })))]);
+        } catch (e) {
+          if (e instanceof BookingError && e.code === "slot_taken") return;
+          throw e;
+        }
+        return holdToken;
+      },
+      release: (holdToken: string) => db.delete(appointmentSlot).where(and(eq(appointmentSlot.holdToken, holdToken), eq(appointmentSlot.clinicId, clinicId))),
+    },
+
+    /** `mine` names the caller's own hold or appointment, whose time counts as free for them. */
+    async availability(practitionerId: string, from: Date, to: Date, mine: { holdToken?: string; appointmentId?: string } = {}) {
       const day = 86_400_000; // widened by a day each side so buffers at the edges are seen
       const [hours, off, busy] = await Promise.all([
         db
@@ -279,7 +353,7 @@ export function clinicDb(db: Db, clinicId: string) {
           .from(timeOff)
           .where(and(eq(timeOff.clinicId, clinicId), or(isNull(timeOff.practitionerId), eq(timeOff.practitionerId, practitionerId)))),
         db
-          .select({ slotStart: appointmentSlot.slotStart })
+          .select({ slotStart: appointmentSlot.slotStart, holdToken: appointmentSlot.holdToken, appointmentId: appointmentSlot.appointmentId })
           .from(appointmentSlot)
           .where(
             and(
@@ -291,7 +365,10 @@ export function clinicDb(db: Db, clinicId: string) {
             ),
           ),
       ]);
-      return { hours, timeOff: off, busy: new Set(busy.map((b) => b.slotStart.getTime())) };
+      const others = busy.filter((b) => !(mine.holdToken && b.holdToken === mine.holdToken) && !(mine.appointmentId && b.appointmentId === mine.appointmentId));
+      const starts = (rows: typeof others) => new Set(rows.map((b) => b.slotStart.getTime()));
+      // "booked" leaves holds out: a held time may still come free, a booked one will not.
+      return { hours, timeOff: off, busy: starts(others), booked: starts(others.filter((b) => b.appointmentId)) };
     },
 
     /** Statuses of the given appointments, limited to this clinic. Used by tests and status checks. */

@@ -7,7 +7,7 @@ import { BookingShell } from "@/components/booking/booking-shell";
 import styles from "@/components/booking/booking.module.css";
 import { Link } from "@/i18n/navigation";
 import { cancelAppointment } from "@/server/booking/actions";
-import { canCancel, managedAppointment } from "@/server/booking/queries";
+import { canCancel, canReschedule, managedAppointment } from "@/server/booking/queries";
 
 export const dynamic = "force-dynamic";
 // The address itself is the key to this appointment: keep it out of search engines and referrers.
@@ -58,6 +58,19 @@ export default async function ManagePage({ params, searchParams }: Props) {
         </div>
       </dl>
       {active ? <p className={styles.muted}>{t("manage.keepLink")}</p> : null}
+      {active ? (
+        <div className={styles.row}>
+          {/* A plain link: the calendar file lives outside the translated pages. */}
+          <a className={styles.link} href={`/api/calendar/${slug}/${token}`}>
+            {t("manage.calendar")}
+          </a>
+          {canReschedule(appointment, clinic.bookingRules, Date.now()) ? (
+            <Link className={styles.link} href={{ pathname: `/${slug}`, query: { reschedule: token } }}>
+              {t("manage.reschedule")}
+            </Link>
+          ) : null}
+        </div>
+      ) : null}
       {cancellable && asking ? (
         <form action={cancelAppointment.bind(null, slug, token)} className={styles.form}>
           <p className={styles.muted}>{t("manage.cancelQuestion")}</p>
