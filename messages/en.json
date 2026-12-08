@@ -1,7 +1,48 @@
 {
   "app": { "name": "easyrdv", "tagline": "Online appointments for doctors, with WhatsApp reminders." },
   "language": { "label": "Language", "fr": "Français", "ar": "العربية", "en": "English" },
-  "nav": { "main": "Dashboard", "today": "Today", "calendar": "Calendar", "toSend": "To send", "inbox": "Inbox", "messages": "Message texts", "whatsapp": "WhatsApp", "analytics": "Analytics", "appointments": "Appointments", "patients": "Patients", "services": "Services", "availability": "Availability", "team": "Team", "signOut": "Sign out" },
+  "nav": { "main": "Dashboard", "today": "Today", "calendar": "Calendar", "toSend": "To send", "inbox": "Inbox", "messages": "Message texts", "whatsapp": "WhatsApp", "analytics": "Analytics", "appointments": "Appointments", "patients": "Patients", "services": "Services", "availability": "Availability", "team": "Team", "signOut": "Sign out", "share": "Share" },
+  "share": {
+    "title": "Share",
+    "lead": "Your booking link, ready for WhatsApp, your waiting room, your website and social media. Each version tells Analytics where bookings come from.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "link": {
+      "title": "Your booking link",
+      "label": "Link",
+      "whatsapp": "Share on WhatsApp",
+      "open": "Open the booking page",
+      "whatsappText": "Book your appointment at {clinic} online, in under a minute: {link}"
+    },
+    "qr": {
+      "title": "QR code",
+      "text": "For cards, flyers and anything printed. Bookings from it count as QR code.",
+      "alt": "QR code of the booking page of {clinic}",
+      "png": "Download PNG",
+      "svg": "Download SVG"
+    },
+    "poster": {
+      "title": "Waiting-room poster",
+      "text": "An A4 poster with your QR code. Print it, or choose Save as PDF in the print window.",
+      "headline": "Book your next appointment online",
+      "scan": "Scan with your phone's camera",
+      "print": "Print or save as PDF"
+    },
+    "widget": {
+      "title": "Website widget",
+      "text": "Put the booking page inside your own website. Paste one of these codes where it should appear. Bookings from it count as widget.",
+      "script": "Script (simplest)",
+      "iframe": "Iframe (if your website does not allow scripts)",
+      "frameTitle": "Book an appointment at {clinic}"
+    },
+    "channels": {
+      "title": "Links per channel",
+      "text": "Use a different link on each channel to see in Analytics which one brings patients.",
+      "instagram": "Instagram bio",
+      "facebook": "Facebook page",
+      "google": "Google Business Profile"
+    }
+  },
   "setup": {
     "saved": "Saved",
     "errors": {

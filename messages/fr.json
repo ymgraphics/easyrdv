@@ -1,7 +1,48 @@
 {
   "app": { "name": "easyrdv", "tagline": "Prise de rendez-vous en ligne pour médecins, avec rappels WhatsApp." },
   "language": { "label": "Langue", "fr": "Français", "ar": "العربية", "en": "English" },
-  "nav": { "main": "Tableau de bord", "today": "Aujourd'hui", "calendar": "Agenda", "toSend": "À envoyer", "inbox": "Réponses", "messages": "Textes des messages", "whatsapp": "WhatsApp", "analytics": "Statistiques", "appointments": "Rendez-vous", "patients": "Patients", "services": "Prestations", "availability": "Disponibilités", "team": "Équipe", "signOut": "Se déconnecter" },
+  "nav": { "main": "Tableau de bord", "today": "Aujourd'hui", "calendar": "Agenda", "toSend": "À envoyer", "inbox": "Réponses", "messages": "Textes des messages", "whatsapp": "WhatsApp", "analytics": "Statistiques", "appointments": "Rendez-vous", "patients": "Patients", "services": "Prestations", "availability": "Disponibilités", "team": "Équipe", "signOut": "Se déconnecter", "share": "Partager" },
+  "share": {
+    "title": "Partager",
+    "lead": "Votre lien de rendez-vous, prêt pour WhatsApp, la salle d'attente, votre site et les réseaux sociaux. Chaque version indique aux statistiques d'où viennent les rendez-vous.",
+    "copy": "Copier",
+    "copied": "Copié",
+    "link": {
+      "title": "Votre lien de rendez-vous",
+      "label": "Lien",
+      "whatsapp": "Partager sur WhatsApp",
+      "open": "Ouvrir la page de rendez-vous",
+      "whatsappText": "Prenez rendez-vous chez {clinic} en ligne, en moins d'une minute : {link}"
+    },
+    "qr": {
+      "title": "QR code",
+      "text": "Pour les cartes, les flyers et tout ce qui est imprimé. Les rendez-vous qui en viennent comptent comme QR code.",
+      "alt": "QR code de la page de rendez-vous de {clinic}",
+      "png": "Télécharger en PNG",
+      "svg": "Télécharger en SVG"
+    },
+    "poster": {
+      "title": "Affiche pour la salle d'attente",
+      "text": "Une affiche A4 avec votre QR code. Imprimez-la, ou choisissez Enregistrer en PDF dans la fenêtre d'impression.",
+      "headline": "Prenez votre prochain rendez-vous en ligne",
+      "scan": "Scannez avec l'appareil photo de votre téléphone",
+      "print": "Imprimer ou enregistrer en PDF"
+    },
+    "widget": {
+      "title": "Widget pour votre site",
+      "text": "Placez la page de rendez-vous dans votre propre site. Collez l'un de ces codes à l'endroit voulu. Les rendez-vous qui en viennent comptent comme widget.",
+      "script": "Script (le plus simple)",
+      "iframe": "Iframe (si votre site n'accepte pas les scripts)",
+      "frameTitle": "Prendre rendez-vous chez {clinic}"
+    },
+    "channels": {
+      "title": "Liens par canal",
+      "text": "Utilisez un lien différent sur chaque canal pour voir dans les statistiques lequel amène des patients.",
+      "instagram": "Bio Instagram",
+      "facebook": "Page Facebook",
+      "google": "Fiche Google Business Profile"
+    }
+  },
   "setup": {
     "saved": "Enregistré",
     "errors": {

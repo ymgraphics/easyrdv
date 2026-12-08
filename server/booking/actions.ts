@@ -6,7 +6,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { redirect } from "@/i18n/navigation";
 import { daySlots, localDate } from "@/lib/slots";
-import { recordStep, sourceTagOf } from "../analytics/funnel";
+import { channelOf, recordStep, sourceTagOf } from "../analytics/funnel";
 import { BookingError } from "../db/scoped";
 import type { LOCALES } from "../db/schema";
 import { env } from "cloudflare:workers";
@@ -74,8 +74,7 @@ export async function bookAppointment(_: BookingState, form: FormData): Promise<
       patientId: patient.id,
       startAt: new Date(start),
       status: clinic.bookingRules.autoConfirm && !service.needsApproval ? "confirmed" : "pending",
-      source: "public_link",
-      sourceTag,
+      ...channelOf(sourceTag),
       firstVisit: !!input.data.firstVisit,
       ...stored,
       holdToken,

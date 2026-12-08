@@ -13,6 +13,14 @@ export type FunnelStep = (typeof FUNNEL_STEPS)[number];
 /** A channel tag from a shared link (?src=instagram). Anything else is dropped. */
 export const sourceTagOf = (value: unknown) => (typeof value === "string" && /^[a-z0-9_-]{1,32}$/.test(value) ? value : undefined);
 
+/** The Share screen's QR code and widget links carry ?src=qr, poster or widget: they set the source too. */
+export function channelOf(tag?: string) {
+  if (tag === "qr") return { source: "qr_code" as const, sourceTag: undefined };
+  if (tag === "poster") return { source: "qr_code" as const, sourceTag: tag };
+  if (tag === "widget") return { source: "widget" as const, sourceTag: undefined };
+  return { source: "public_link" as const, sourceTag: tag };
+}
+
 export async function visitorHash(clinicId: string, now = new Date()) {
   const h = await headers();
   const ip = h.get("cf-connecting-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
@@ -23,7 +31,7 @@ export async function visitorHash(clinicId: string, now = new Date()) {
 export async function recordStep(clinicId: string, step: FunnelStep, sourceTag?: string) {
   await db
     .insert(funnelEvent)
-    .values({ clinicId, step, sessionHash: await visitorHash(clinicId), source: "public_link", sourceTag: sourceTag ?? null })
+    .values({ clinicId, step, sessionHash: await visitorHash(clinicId), ...channelOf(sourceTag) })
     .onConflictDoNothing()
     .catch(() => {}); // counting must never stop a booking
 }

@@ -1,0 +1,99 @@
+.copy {
+  display: grid;
+  gap: 6px;
+  font-size: var(--text-sm);
+}
+
+.copyRow {
+  display: flex;
+  align-items: start;
+  gap: 8px;
+}
+
+.copyRow input,
+.copyRow textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-muted);
+  color: var(--foreground);
+  font: inherit;
+}
+
+.code {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  resize: vertical;
+}
+
+.channels {
+  display: grid;
+  gap: 12px;
+}
+
+/* The poster: one A4 page, black on white, whatever the theme. */
+.poster {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 24px;
+  inline-size: min(100%, 560px);
+  aspect-ratio: 210 / 297;
+  padding: 48px 32px;
+  border: 1px solid var(--border-strong);
+  background: #fff;
+  color: #111;
+  text-align: center;
+}
+
+.poster .posterName {
+  margin: 0;
+  font-size: 34px;
+}
+
+.poster p:not(.posterName) {
+  margin: 0;
+  font-size: 18px;
+}
+
+.posterQr {
+  inline-size: 60%;
+}
+
+.posterQr svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.posterLink {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  /* Print the poster alone, full page, without the dashboard around it. */
+  :global(body *) {
+    visibility: hidden;
+  }
+
+  .poster,
+  .poster * {
+    visibility: visible;
+  }
+
+  .poster {
+    position: fixed;
+    inset: 0;
+    inline-size: 100%;
+    border: 0;
+  }
+}
