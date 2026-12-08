@@ -13,6 +13,7 @@ const body = z.object({
     .array(z.object({ clinicId: id, status: z.enum(["starting", "linking", "connected", "disconnected", "banned"]), qr: z.string().max(1000).optional(), number: z.string().regex(/^\+\d{6,15}$/).optional() }))
     .max(500),
   results: z.array(z.object({ id, clinicId: id, ok: z.boolean(), gatewayMessageId: z.string().max(128).optional(), error: z.enum(["not_on_whatsapp", "send_failed"]).optional() })).max(500),
+  inbound: z.array(z.object({ clinicId: id, id: z.string().min(1).max(128), phone: z.string().regex(/^\+\d{6,15}$/), text: z.string().min(1).max(500) })).max(500).default([]),
 });
 
 /**
@@ -31,13 +32,14 @@ export async function POST(request: Request) {
   const gateway = gatewayDb(db);
   if (input.data.boot) await gateway.release();
   for (const result of input.data.results) await gateway.settle(result);
+  for (const reply of input.data.inbound) await gateway.inbound(reply);
   for (const clinicId of await gateway.report(input.data.sessions)) {
     for (const to of await gateway.ownerEmails(clinicId)) await sendEmail({ to, template: "whatsappDown", url: "/dashboard/whatsapp" });
   }
 
   const connected = input.data.sessions.filter((s) => s.status === "connected").map((s) => s.clinicId);
   const messages = await Promise.all(
-    (await gateway.claim(connected)).map(async (m) => ({ id: m.id, clinicId: m.clinicId, phone: m.phone, text: await messageBody(m, { name: m.clinic, timezone: m.timezone }) })),
+    (await gateway.claim(connected)).map(async (m) => ({ id: m.id, clinicId: m.clinicId, phone: m.phone, text: await messageBody(m, { name: m.clinic, timezone: m.timezone }, true) })),
   );
   return Response.json({ want: await gateway.wanted(), messages }, { headers: { "cache-control": "no-store" } });
 }

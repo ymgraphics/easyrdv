@@ -35,6 +35,7 @@ async function tick() {
   const reported = [...sessions].map(([clinicId, s]) =>
     s === "failed" ? { clinicId, status: "disconnected" as const } : { clinicId, status: s.status, qr: s.qr, number: s.number },
   );
+  const inbound = [...sessions].flatMap(([clinicId, s]) => (s === "failed" ? [] : s.inbox.splice(0).map((m) => ({ clinicId, ...m }))));
   const sending = results;
   results = [];
   let orders: Orders;
@@ -42,12 +43,16 @@ async function tick() {
     const res = await fetch(new URL("/api/gateway/sync", APP_URL), {
       method: "POST",
       headers: { authorization: `Bearer ${GATEWAY_SECRET}`, "content-type": "application/json" },
-      body: JSON.stringify({ boot, sessions: reported, results: sending }),
+      body: JSON.stringify({ boot, sessions: reported, results: sending, inbound }),
     });
     if (!res.ok) throw new Error(`the app answered ${res.status}`);
     orders = (await res.json()) as Orders;
   } catch (e) {
     results = [...sending, ...results]; // report them on the next round
+    for (const { clinicId, ...m } of inbound) {
+      const session = sessions.get(clinicId);
+      if (session && session !== "failed") session.inbox.unshift(m);
+    }
     throw e;
   }
   boot = false;

@@ -486,3 +486,66 @@ describe("whatsapp gateway", () => {
     expect(await gateway.ownerEmails(b.id)).toEqual([]);
   });
 });
+
+describe("whatsapp replies", () => {
+  const now = new Date("2027-02-20T10:00:00Z");
+  const phone = "+212600000001"; // the patient of both test clinics has this number
+  const reply = (c: Clinic, text: string, id = crypto.randomUUID(), from = phone) => gatewayDb(db).inbound({ clinicId: c.id, id, phone: from, text }, now);
+  const visit = async (c: Clinic) => {
+    await c.scoped.patients.recordConsent(c.patientId, true, "yes");
+    const id = await book(c, "09:00");
+    await c.scoped.notifications.booked(id, now.getTime());
+    return id;
+  };
+  const stored = () => db.select().from(schema.inboundMessage);
+
+  it("stops every message after a stop word, in that clinic only, and keeps no text", async () => {
+    await visit(a);
+    await visit(b);
+    await reply(a, " Arrêt. ");
+    expect(await a.scoped.notifications.due(new Date("2028-01-01T00:00:00Z"))).toEqual([]);
+    expect(await b.scoped.notifications.due(new Date("2028-01-01T00:00:00Z"))).toHaveLength(2);
+    const again = await book(a, "11:00");
+    expect(await a.scoped.notifications.enqueue(again, "appointment_confirmed")).toBe(false);
+    expect(await stored()).toMatchObject([{ handledAs: "opt_out", body: null, clinicId: a.id }]);
+  });
+
+  it("confirms the next visit on 1 and cancels it on 2, once", async () => {
+    const id = await visit(a);
+    await reply(a, "1");
+    expect((await a.scoped.appointments.byId(id))?.patientConfirmedAt).toEqual(now);
+    expect((await a.scoped.appointments.byId(id))?.status).toBe("confirmed");
+
+    await reply(a, "2", "wa-2");
+    await reply(a, "2", "wa-2"); // delivered twice
+    expect((await a.scoped.appointments.byId(id))?.status).toBe("cancelled_by_patient");
+    expect((await a.scoped.appointments.events(id)).filter((e) => e.toStatus === "cancelled_by_patient")).toHaveLength(1);
+    expect((await a.scoped.notifications.due(now)).map((m) => m.templateKey)).toEqual(["appointment_cancelled"]);
+    await book(a, "09:00"); // the time is free again
+    expect(await a.scoped.inbox.list()).toEqual([]);
+  });
+
+  it("leaves a late cancellation and any other text to a person", async () => {
+    const id = await visit(a);
+    await db.update(schema.clinic).set({ bookingRules: { ...(await db.select().from(schema.clinic).where(eq(schema.clinic.id, a.id)))[0].bookingRules, cancelCutoffMinutes: 60 * 24 * 30 } }).where(eq(schema.clinic.id, a.id));
+    await reply(a, "2");
+    await reply(a, "Can I come 10 minutes late?");
+    await reply(b, "1"); // no visit in clinic b
+    expect((await a.scoped.appointments.byId(id))?.status).toBe("confirmed");
+    const inbox = await a.scoped.inbox.list();
+    expect(inbox.map((m) => m.body).sort()).toEqual(["2", "Can I come 10 minutes late?"]);
+    expect((await b.scoped.inbox.list()).map((m) => m.body)).toEqual(["1"]);
+
+    expect(await b.scoped.inbox.resolve(inbox[0].id)).toBe(false); // another clinic's reply
+    expect(await a.scoped.inbox.resolve(inbox[0].id)).toBe(true);
+    expect(await a.scoped.inbox.list()).toHaveLength(1);
+  });
+
+  it("stores nothing from a number that is not a patient of the clinic", async () => {
+    await visit(a);
+    await reply(a, "stop", undefined, "+212699999999");
+    await reply(a, "hello", undefined, "+212699999999");
+    expect(await stored()).toEqual([]);
+    expect(await a.scoped.notifications.due(now)).toHaveLength(1);
+  });
+});

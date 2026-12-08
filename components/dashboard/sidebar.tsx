@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, CalendarRange, ClipboardList, Clock, ListChecks, LogOut, MessageCircle, Send, UserCog, Users } from "lucide-react";
+import { CalendarDays, CalendarRange, ClipboardList, Clock, ListChecks, Inbox, LogOut, MessageCircle, Send, UserCog, Users } from "lucide-react";
 import { signOut } from "@/server/auth/actions";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -11,6 +11,7 @@ const ITEMS = [
   { href: "/dashboard", key: "today", icon: CalendarDays },
   { href: "/dashboard/calendar", key: "calendar", icon: CalendarRange },
   { href: "/dashboard/to-send", key: "toSend", icon: Send },
+  { href: "/dashboard/inbox", key: "inbox", icon: Inbox },
   { href: "/dashboard/appointments", key: "appointments", icon: ListChecks },
   { href: "/dashboard/patients", key: "patients", icon: Users },
   { href: "/dashboard/services", key: "services", icon: ClipboardList },

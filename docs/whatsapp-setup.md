@@ -43,6 +43,21 @@ Keep `ENCRYPTION_KEY` and the `data` folder. They hold each clinic's WhatsApp li
 
 The code is dropped after 10 minutes if nobody scans it. Press **Link a number** again to get a new one.
 
+## Replies from patients
+
+With a linked number, easyrdv reads the texts patients send back:
+
+| The patient writes | What happens |
+| --- | --- |
+| `stop` (or `arrêt`, `arrêter`, `unsubscribe`, `توقف`, `إيقاف`, `قف`), alone in the message | The patient gets no more WhatsApp messages from this clinic. Messages already waiting are dropped. |
+| `1` | Their next appointment is marked "confirmed by the patient". |
+| `2` | Their next appointment is cancelled and the time is free again, if the clinic's cancellation deadline has not passed. |
+| Anything else, or a `2` after the deadline | It appears on the **Inbox** screen for a person to answer. |
+
+Texts from numbers that are not patients of the clinic are dropped and never stored. This is one more reason to use a number kept for the clinic: on a personal number, private conversations would pass through the gateway before being dropped.
+
+On tap to send there is no linked number, so replies arrive only on the clinic's phone.
+
 ## When something goes wrong
 
 | What you see | What it means | What to do |
@@ -69,7 +84,6 @@ WhatsApp changes its protocol without notice, and sending can break until Bailey
 
 ## Not built yet
 
-- Replies from patients (1 to confirm, 2 to cancel, and stop words) are not read. A patient who asks to stop must be handled by hand for now.
 - Delivered and read receipts.
 - Email as a fallback when WhatsApp fails.
 - Message texts edited by the clinic.

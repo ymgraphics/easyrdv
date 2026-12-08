@@ -1,6 +1,6 @@
 // The only file that talks to Baileys. WhatsApp changes its protocol without notice: when sending
 // breaks, update the pinned `baileys` version and fix this file. Nothing else knows the library.
-import makeWASocket, { DisconnectReason, type SocketConfig } from "baileys";
+import makeWASocket, { DisconnectReason, isLidUser, isPnUser, type SocketConfig } from "baileys";
 import { authState } from "./store.ts";
 
 // Baileys logs phone numbers and message contents. None of it may reach our logs.
@@ -29,6 +29,8 @@ export async function openSession(file: string, secret: string) {
     number: undefined as string | undefined,
     /** Messages go out one at a time. */
     queue: Promise.resolve(),
+    /** Texts received and not yet passed to the app. */
+    inbox: [] as { id: string; phone: string; text: string }[],
 
     /** Sends one text. Throws NotOnWhatsApp when the number has no WhatsApp account. */
     async send(phone: string, text: string) {
@@ -58,6 +60,18 @@ export async function openSession(file: string, secret: string) {
       session.qr = undefined;
       // The stored credentials are dead after a logout or a ban.
       if (code === DisconnectReason.loggedOut || code === DisconnectReason.forbidden) void auth.remove();
+    }
+  });
+  // Replies. Only texts from one-to-one chats are passed on; the app drops anyone who is not a patient.
+  sock.ev.on("messages.upsert", async ({ messages, type }) => {
+    if (type !== "notify") return;
+    for (const m of messages) {
+      const text = m.message?.conversation ?? m.message?.extendedTextMessage?.text;
+      if (m.key.fromMe || !m.key.id || !text) continue;
+      // WhatsApp may hide the sender's number behind an id; the number then comes beside it or from the stored mapping.
+      const from = m.key.remoteJid ?? undefined;
+      const jid = [from, m.key.remoteJidAlt].find((j) => isPnUser(j)) ?? (isLidUser(from) ? await sock.signalRepository.lidMapping.getPNForLID(from!).catch(() => null) : null);
+      if (jid) session.inbox.push({ id: m.key.id, phone: `+${jid.split(/[:@]/)[0]}`, text: text.slice(0, 500) });
     }
   });
   // Not awaited: this promise settles only once a phone is linked. Failures arrive as "close" above.

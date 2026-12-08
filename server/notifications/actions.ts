@@ -16,3 +16,11 @@ export async function settleMessage(form: FormData): Promise<SetupResult> {
   if (!input.success || !(await clinicDb(db, clinic.id).notifications.settle(input.data.id, input.data.outcome))) return { ok: false, error: "notFound" };
   return { ok: true };
 }
+
+/** Staff dealt with a patient's WhatsApp reply. Any clinic member may. */
+export async function resolveReply(form: FormData): Promise<SetupResult> {
+  const { clinic } = await requireClinic(await getLocale());
+  const input = z.object({ id: z.string().min(1).max(200) }).safeParse(Object.fromEntries(form));
+  if (!input.success || !(await clinicDb(db, clinic.id).inbox.resolve(input.data.id))) return { ok: false, error: "notFound" };
+  return { ok: true };
+}

@@ -1,7 +1,7 @@
 {
   "app": { "name": "easyrdv", "tagline": "حجز المواعيد عبر الإنترنت للأطباء، مع تذكيرات واتساب." },
   "language": { "label": "اللغة", "fr": "Français", "ar": "العربية", "en": "English" },
-  "nav": { "main": "لوحة التحكم", "today": "اليوم", "calendar": "التقويم", "toSend": "للإرسال", "whatsapp": "واتساب", "appointments": "المواعيد", "patients": "المرضى", "services": "الخدمات", "availability": "أوقات العمل", "team": "الفريق", "signOut": "تسجيل الخروج" },
+  "nav": { "main": "لوحة التحكم", "today": "اليوم", "calendar": "التقويم", "toSend": "للإرسال", "inbox": "الردود", "whatsapp": "واتساب", "appointments": "المواعيد", "patients": "المرضى", "services": "الخدمات", "availability": "أوقات العمل", "team": "الفريق", "signOut": "تسجيل الخروج" },
   "setup": {
     "saved": "تم الحفظ",
     "errors": {
@@ -275,6 +275,7 @@
     "status": "الحالة",
     "practitioner": "مع",
     "firstVisit": "أول زيارة",
+    "patientConfirmed": "أكّده المريض عبر واتساب",
     "yes": "نعم",
     "history": "السجل",
     "by": { "user": "من طرف العيادة", "patient": "من طرف المريض", "system": "تلقائي" },
@@ -298,6 +299,13 @@
       "appointment_rescheduled": "وقت جديد",
       "appointment_cancelled": "إلغاء"
     }
+  },
+  "inbox": {
+    "title": "الردود",
+    "lead": "ردود المرضى عبر واتساب التي تحتاج إلى شخص. الرد بـ 1 أو 2 أو «توقف» يُعالج تلقائياً ولا يظهر هنا.",
+    "empty": "لا يوجد رد في الانتظار.",
+    "answer": "الرد عبر واتساب",
+    "done": "تمت المعالجة"
   },
   "whatsappLink": {
     "title": "واتساب",
@@ -352,6 +360,7 @@
       "appointment_confirmed": "مرحبا {name}، تم تأكيد موعدك في {clinic} مع {practitioner} يوم {date} على الساعة {time}.",
       "appointment_received": "مرحبا {name}، استلمت {clinic} طلب موعدك ليوم {date} على الساعة {time}. سنؤكده قريبا.",
       "appointment_reminder": "مرحبا {name}، تذكير بموعدك في {clinic} مع {practitioner} يوم {date} على الساعة {time}. إذا تعذر عليك الحضور، يرجى إخبارنا.",
+      "reply_hint": "أجب بـ 1 للتأكيد، أو 2 للإلغاء.",
       "appointment_rescheduled": "مرحبا {name}، تم تغيير موعدك في {clinic} مع {practitioner} إلى يوم {date} على الساعة {time}.",
       "appointment_cancelled": "مرحبا {name}، تم إلغاء موعدك في {clinic} يوم {date} على الساعة {time}."
     }

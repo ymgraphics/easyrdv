@@ -7,7 +7,7 @@ import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { alias } from "drizzle-orm/sqlite-core";
 import { localDate } from "@/lib/slots";
 import * as schema from "./schema";
-import { ACTIVE_STATUSES, appointment, appointmentEvent, appointmentSlot, notificationMessage, patient, practitioner, service, timeOff, weeklyHours, whatsappConsent, whatsappSession } from "./schema";
+import { ACTIVE_STATUSES, appointment, appointmentEvent, appointmentSlot, inboundMessage, notificationMessage, patient, practitioner, service, timeOff, weeklyHours, whatsappConsent, whatsappSession } from "./schema";
 
 export type Db = DrizzleD1Database<typeof schema>;
 export type AppointmentStatus = (typeof schema.APPOINTMENT_STATUSES)[number];
@@ -60,6 +60,7 @@ export function clinicDb(db: Db, clinicId: string) {
         status: appointment.status,
         source: appointment.source,
         firstVisit: appointment.firstVisit,
+        patientConfirmedAt: appointment.patientConfirmedAt,
         patient: patient.fullName,
         phone: patient.phone,
         service: service.name,
@@ -434,6 +435,28 @@ export function clinicDb(db: Db, clinicId: string) {
         db.update(whatsappSession).set({ connectionStatus: "unlinked", sendingMode: "tap_to_send", linkQr: null, linkedNumber: null }).where(eq(whatsappSession.clinicId, clinicId)),
     },
 
+    /** Patient replies on WhatsApp that need a person. */
+    inbox: {
+      // shortcut: 100 at most, add paging if a clinic lets replies pile up
+      list: () =>
+        db
+          .select({ id: inboundMessage.id, body: inboundMessage.body, phone: inboundMessage.senderPhone, createdAt: inboundMessage.createdAt, appointmentId: inboundMessage.appointmentId, patient: patient.fullName })
+          .from(inboundMessage)
+          .innerJoin(patient, eq(patient.id, inboundMessage.patientId))
+          .where(and(eq(inboundMessage.clinicId, clinicId), eq(inboundMessage.handledAs, "inbox"), isNull(inboundMessage.resolvedAt)))
+          .orderBy(desc(inboundMessage.createdAt))
+          .limit(100),
+      /** Staff dealt with the reply. True when a waiting reply of this clinic was changed. */
+      async resolve(id: string, now = new Date()) {
+        const changed = await db
+          .update(inboundMessage)
+          .set({ resolvedAt: now })
+          .where(and(eq(inboundMessage.id, id), eq(inboundMessage.clinicId, clinicId), isNull(inboundMessage.resolvedAt)))
+          .returning({ id: inboundMessage.id });
+        return changed.length > 0;
+      },
+    },
+
     timeOff: {
       list: () => db.select().from(timeOff).where(eq(timeOff.clinicId, clinicId)).orderBy(timeOff.startDate),
       add: (input: { startDate: string; endDate: string; reason?: string }) => db.insert(timeOff).values({ clinicId, ...input }),
@@ -503,6 +526,9 @@ export function clinicDb(db: Db, clinicId: string) {
 export type ClinicDb = ReturnType<typeof clinicDb>;
 
 export type GatewayReport = { clinicId: string; status: "starting" | "linking" | "connected" | "disconnected" | "banned"; qr?: string; number?: string };
+export type GatewayInbound = { clinicId: string; id: string; phone: string; text: string };
+// One word, alone in the message, in the three languages of the app.
+const STOP_WORDS = new Set(["stop", "arret", "arrêt", "arreter", "arrêter", "unsubscribe", "توقف", "إيقاف", "ايقاف", "قف"]);
 export type GatewayResult = { id: string; clinicId: string; ok: boolean; gatewayMessageId?: string; error?: "not_on_whatsapp" | "send_failed" };
 
 /**
@@ -646,6 +672,51 @@ export function gatewayDb(db: Db) {
         .update(whatsappSession)
         .set({ sentToday: sql`case when ${whatsappSession.sentTodayDate} = ${today} then ${whatsappSession.sentToday} + 1 else 1 end`, sentTodayDate: today })
         .where(eq(whatsappSession.clinicId, r.clinicId));
+    },
+
+    /**
+     * A WhatsApp text the clinic's number received. From anyone who is not a patient of that
+     * clinic it is dropped and never stored. A stop word ends all messages to the patient, 1
+     * confirms their next visit, 2 cancels it when the clinic's cancellation rule allows, and
+     * anything else goes to the staff inbox. Handling the same message twice changes nothing.
+     */
+    async inbound(m: GatewayInbound, now = new Date()) {
+      const [who] = await db.select({ id: patient.id }).from(patient).where(and(eq(patient.clinicId, m.clinicId), eq(patient.phone, m.phone)));
+      if (!who) return;
+      const [next] = await db
+        .select({ id: appointment.id, startAt: appointment.startAt, rules: schema.clinic.bookingRules })
+        .from(appointment)
+        .innerJoin(schema.clinic, eq(schema.clinic.id, appointment.clinicId))
+        .where(and(eq(appointment.clinicId, m.clinicId), eq(appointment.patientId, who.id), inArray(appointment.status, ["pending", "confirmed"]), gt(appointment.startAt, now)))
+        .orderBy(appointment.startAt)
+        .limit(1);
+
+      const word = m.text.trim().toLowerCase().replace(/[.!?؟]+$/, "");
+      let kind: "opt_out" | "confirm" | "cancel" | "inbox" = STOP_WORDS.has(word) ? "opt_out" : word === "1" ? "confirm" : word === "2" ? "cancel" : "inbox";
+      const tooLate = next && next.startAt.getTime() - now.getTime() < next.rules.cancelCutoffMinutes * MINUTE;
+      if ((kind === "confirm" || kind === "cancel") && (!next || (kind === "cancel" && tooLate))) kind = "inbox";
+
+      const stored = await db
+        .insert(inboundMessage)
+        // The text is kept only when a person has to read it.
+        .values({ id: `${m.clinicId}:${m.id}`, clinicId: m.clinicId, patientId: who.id, appointmentId: next?.id ?? null, senderPhone: m.phone, body: kind === "inbox" ? m.text : null, handledAs: kind, resolvedAt: kind === "inbox" ? null : now })
+        .onConflictDoNothing()
+        .returning({ id: inboundMessage.id });
+      if (!stored.length) return;
+
+      const scoped = clinicDb(db, m.clinicId);
+      if (kind === "opt_out") {
+        await db.insert(whatsappConsent).values({ clinicId: m.clinicId, patientId: who.id, optedIn: false, source: "opt_out_reply" });
+        await db
+          .update(notificationMessage)
+          .set({ status: "cancelled" })
+          .where(and(eq(notificationMessage.clinicId, m.clinicId), eq(notificationMessage.patientId, who.id), eq(notificationMessage.status, "to_send")));
+      } else if (kind === "confirm" && next) {
+        await db.update(appointment).set({ patientConfirmedAt: now }).where(eq(appointment.id, next.id));
+      } else if (kind === "cancel" && next) {
+        await scoped.appointments.setStatus(next.id, "cancelled_by_patient", { type: "patient" });
+        await scoped.notifications.cancelled(next.id);
+      }
     },
 
     /** Who to warn when a clinic's link ends. */

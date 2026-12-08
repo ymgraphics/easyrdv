@@ -69,6 +69,7 @@ export default async function AppointmentPage({ params }: { params: Promise<{ lo
             )}
             {row(t("appointments.columns.source"), t(`source.${visit.source}`))}
             {visit.firstVisit ? row(t("appointment.firstVisit"), t("appointment.yes")) : null}
+            {visit.patientConfirmedAt ? row(t("appointment.patientConfirmed"), t("appointment.yes")) : null}
           </dl>
           {moves.length ? <div className={styles.moves}>{moves.map(move)}</div> : null}
         </section>

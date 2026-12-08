@@ -1,7 +1,7 @@
 {
   "app": { "name": "easyrdv", "tagline": "Prise de rendez-vous en ligne pour médecins, avec rappels WhatsApp." },
   "language": { "label": "Langue", "fr": "Français", "ar": "العربية", "en": "English" },
-  "nav": { "main": "Tableau de bord", "today": "Aujourd'hui", "calendar": "Agenda", "toSend": "À envoyer", "whatsapp": "WhatsApp", "appointments": "Rendez-vous", "patients": "Patients", "services": "Prestations", "availability": "Disponibilités", "team": "Équipe", "signOut": "Se déconnecter" },
+  "nav": { "main": "Tableau de bord", "today": "Aujourd'hui", "calendar": "Agenda", "toSend": "À envoyer", "inbox": "Réponses", "whatsapp": "WhatsApp", "appointments": "Rendez-vous", "patients": "Patients", "services": "Prestations", "availability": "Disponibilités", "team": "Équipe", "signOut": "Se déconnecter" },
   "setup": {
     "saved": "Enregistré",
     "errors": {
@@ -275,6 +275,7 @@
     "status": "Statut",
     "practitioner": "Avec",
     "firstVisit": "Première visite",
+    "patientConfirmed": "Confirmé par le patient sur WhatsApp",
     "yes": "Oui",
     "history": "Historique",
     "by": { "user": "Par le cabinet", "patient": "Par le patient", "system": "Automatique" },
@@ -298,6 +299,13 @@
       "appointment_rescheduled": "Nouvel horaire",
       "appointment_cancelled": "Annulation"
     }
+  },
+  "inbox": {
+    "title": "Réponses",
+    "lead": "Les réponses WhatsApp des patients qui demandent une personne. Une réponse 1, 2 ou « stop » est traitée automatiquement et n'apparaît pas ici.",
+    "empty": "Aucune réponse en attente.",
+    "answer": "Répondre dans WhatsApp",
+    "done": "Marquer comme traité"
   },
   "whatsappLink": {
     "title": "WhatsApp",
@@ -352,6 +360,7 @@
       "appointment_confirmed": "Bonjour {name}, votre rendez-vous avec {practitioner} ({clinic}) est confirmé pour le {date} à {time}.",
       "appointment_received": "Bonjour {name}, {clinic} a bien reçu votre demande de rendez-vous pour le {date} à {time}. Nous la confirmerons bientôt.",
       "appointment_reminder": "Bonjour {name}, rappel de votre rendez-vous avec {practitioner} ({clinic}) le {date} à {time}. Si vous ne pouvez pas venir, merci de nous prévenir.",
+      "reply_hint": "Répondez 1 pour confirmer, ou 2 pour annuler.",
       "appointment_rescheduled": "Bonjour {name}, votre rendez-vous avec {practitioner} ({clinic}) est déplacé au {date} à {time}.",
       "appointment_cancelled": "Bonjour {name}, votre rendez-vous du {date} à {time} ({clinic}) est annulé."
     }
