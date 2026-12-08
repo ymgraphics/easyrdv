@@ -17,7 +17,7 @@ export const roles = {
 };
 export type ClinicRole = keyof typeof roles;
 
-type Mail = { to: string; template: "verify" | "invite"; url: string };
+type Mail = { to: string; template: "verify" | "invite" | "reset"; url: string };
 
 export function authOptions(sendEmail: (mail: Mail) => Promise<void>) {
   return {
@@ -26,6 +26,11 @@ export function authOptions(sendEmail: (mail: Mail) => Promise<void>) {
       enabled: true,
       requireEmailVerification: true,
       minPasswordLength: 10,
+      revokeSessionsOnPasswordReset: true,
+      // The link goes straight to our own page, which posts the token back with the new password.
+      sendResetPassword: async ({ user, token }) => {
+        await sendEmail({ to: user.email, template: "reset", url: `/reset-password?token=${token}` });
+      },
     },
     emailVerification: {
       sendOnSignUp: true,

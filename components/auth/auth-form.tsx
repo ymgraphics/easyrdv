@@ -20,6 +20,8 @@ const FIELDS = {
     { name: "email", type: "email", autoComplete: "email", dir: "ltr" },
     { name: "password", type: "password", autoComplete: "current-password", dir: "ltr" },
   ],
+  forgot: [{ name: "email", type: "email", autoComplete: "email", dir: "ltr" }],
+  reset: [{ name: "password", type: "password", autoComplete: "new-password", described: true, dir: "ltr" }],
   newClinic: [
     { name: "name", autoComplete: "organization" },
     { name: "slug", described: true, dir: "ltr" },

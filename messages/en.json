@@ -68,7 +68,23 @@
       "lead": "Open your clinic's dashboard.",
       "fields": { "email": "Email", "password": "Password" },
       "submit": "Sign in",
+      "forgot": "Forgot your password?",
       "alternative": "New to easyrdv?"
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "lead": "Enter your email and we will send you a link to choose a new password.",
+      "fields": { "email": "Email" },
+      "submit": "Send the link",
+      "alternative": "Remembered it?"
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "lead": "You will be signed out on every device.",
+      "fields": { "password": "New password" },
+      "hints": { "password": "At least 10 characters." },
+      "submit": "Save the new password",
+      "alternative": "Done?"
     },
     "newClinic": {
       "title": "Name your clinic",
@@ -78,6 +94,8 @@
       "submit": "Create clinic"
     },
     "notices": {
+      "resetSent": { "title": "Check your email", "body": "If an account uses this address, we sent it a link to choose a new password. The link works for 1 hour." },
+      "passwordChanged": { "title": "Password changed", "body": "Sign in with your new password." },
       "checkEmail": { "title": "Check your email", "body": "We sent you a link. Open it to confirm your address, then sign in." }
     },
     "errors": {
@@ -87,6 +105,10 @@
       "verifyFirst": "Confirm your email first. Open the link we sent you, then sign in.",
       "invalidClinic": "Enter a clinic name and a link of 3 to 40 lowercase letters, numbers or hyphens.",
       "slugTaken": "This booking link is already used. Choose another one.",
+      "invalidEmail": "Enter a valid email address.",
+      "invalidPassword": "Enter a password of 10 to 128 characters.",
+      "resetExpired": "This link has expired or was already used. Ask for a new one from the sign-in page.",
+      "tooFast": "Too many attempts from this connection. Wait 10 minutes and try again.",
       "clinicFailed": "We could not create the clinic. Try again."
     }
   },
@@ -94,6 +116,10 @@
     "verify": {
       "subject": "Confirm your email for easyrdv",
       "body": "Hello,\n\nOpen this link to confirm your email address and finish creating your easyrdv account:\n\n{url}\n\nIf you did not create an account, ignore this email."
+    },
+    "reset": {
+      "subject": "Choose a new password for easyrdv",
+      "body": "Hello,\n\nOpen this link to choose a new password for your easyrdv account. It works for 1 hour:\n\n{url}\n\nIf you did not ask for this, ignore this email. Your password stays the same."
     },
     "invite": {
       "subject": "You are invited to a clinic on easyrdv",

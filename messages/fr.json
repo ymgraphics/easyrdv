@@ -68,7 +68,23 @@
       "lead": "Ouvrez le tableau de bord de votre cabinet.",
       "fields": { "email": "E-mail", "password": "Mot de passe" },
       "submit": "Se connecter",
+      "forgot": "Mot de passe oublié ?",
       "alternative": "Nouveau sur easyrdv ?"
+    },
+    "forgot": {
+      "title": "Réinitialiser votre mot de passe",
+      "lead": "Saisissez votre e-mail et nous vous enverrons un lien pour choisir un nouveau mot de passe.",
+      "fields": { "email": "E-mail" },
+      "submit": "Envoyer le lien",
+      "alternative": "Vous vous en souvenez ?"
+    },
+    "reset": {
+      "title": "Choisissez un nouveau mot de passe",
+      "lead": "Vous serez déconnecté sur tous vos appareils.",
+      "fields": { "password": "Nouveau mot de passe" },
+      "hints": { "password": "Au moins 10 caractères." },
+      "submit": "Enregistrer le nouveau mot de passe",
+      "alternative": "Terminé ?"
     },
     "newClinic": {
       "title": "Nommez votre cabinet",
@@ -78,6 +94,8 @@
       "submit": "Créer le cabinet"
     },
     "notices": {
+      "resetSent": { "title": "Consultez votre boîte mail", "body": "Si un compte utilise cette adresse, nous lui avons envoyé un lien pour choisir un nouveau mot de passe. Le lien est valable 1 heure." },
+      "passwordChanged": { "title": "Mot de passe modifié", "body": "Connectez-vous avec votre nouveau mot de passe." },
       "checkEmail": { "title": "Consultez votre boîte mail", "body": "Nous vous avons envoyé un lien. Ouvrez-le pour confirmer votre adresse, puis connectez-vous." }
     },
     "errors": {
@@ -87,6 +105,10 @@
       "verifyFirst": "Confirmez d'abord votre e-mail. Ouvrez le lien que nous vous avons envoyé, puis connectez-vous.",
       "invalidClinic": "Saisissez un nom de cabinet et un lien de 3 à 40 lettres minuscules, chiffres ou tirets.",
       "slugTaken": "Ce lien de réservation est déjà utilisé. Choisissez-en un autre.",
+      "invalidEmail": "Saisissez une adresse e-mail valide.",
+      "invalidPassword": "Saisissez un mot de passe de 10 à 128 caractères.",
+      "resetExpired": "Ce lien a expiré ou a déjà été utilisé. Demandez-en un nouveau depuis la page de connexion.",
+      "tooFast": "Trop de tentatives depuis cette connexion. Patientez 10 minutes et réessayez.",
       "clinicFailed": "Impossible de créer le cabinet. Réessayez."
     }
   },
@@ -94,6 +116,10 @@
     "verify": {
       "subject": "Confirmez votre e-mail pour easyrdv",
       "body": "Bonjour,\n\nOuvrez ce lien pour confirmer votre adresse e-mail et terminer la création de votre compte easyrdv :\n\n{url}\n\nSi vous n'avez pas créé de compte, ignorez cet e-mail."
+    },
+    "reset": {
+      "subject": "Choisissez un nouveau mot de passe pour easyrdv",
+      "body": "Bonjour,\n\nOuvrez ce lien pour choisir un nouveau mot de passe pour votre compte easyrdv. Il est valable 1 heure :\n\n{url}\n\nSi vous n'avez rien demandé, ignorez cet e-mail. Votre mot de passe reste le même."
     },
     "invite": {
       "subject": "Vous êtes invité à rejoindre un cabinet sur easyrdv",

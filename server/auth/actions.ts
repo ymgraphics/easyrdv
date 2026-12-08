@@ -1,11 +1,14 @@
 "use server";
 
 import { eq } from "drizzle-orm";
+import { env } from "cloudflare:workers";
 import { headers } from "next/headers";
 import { getLocale } from "next-intl/server";
 import { z } from "zod";
 import { redirect } from "@/i18n/navigation";
 import { db } from "../db/client";
+import { allow } from "../db/limit";
+import { hashToken } from "../booking/queries";
 import { clinic, organization, practitioner, service, weeklyHours, type BookingRules, LOCALES } from "../db/schema";
 import { auth } from "./index";
 import { getSession } from "./session";
@@ -20,7 +23,7 @@ const signUpSchema = z.object({ name: z.string().trim().min(2).max(80), email, p
 const signInSchema = z.object({ email, password: z.string().min(1).max(128) });
 
 // Slugs that would collide with a route or a language prefix.
-const RESERVED = new Set([...LOCALES, "api", "dashboard", "sign-in", "sign-up", "new-clinic", "admin", "accept-invitation", "healthz"]);
+const RESERVED = new Set([...LOCALES, "api", "dashboard", "sign-in", "sign-up", "new-clinic", "forgot-password", "reset-password", "admin", "accept-invitation", "healthz"]);
 const clinicSchema = z.object({
   name: z.string().trim().min(2).max(80),
   slug: z
@@ -117,4 +120,29 @@ export async function createClinic(_: FormState, form: FormData): Promise<FormSt
     return { error: "clinicFailed" };
   }
   return redirect({ href: "/dashboard", locale });
+}
+
+export async function requestPasswordReset(_: FormState, form: FormData): Promise<FormState> {
+  const input = email.safeParse(form.get("email"));
+  if (!input.success) return { error: "invalidEmail" };
+  // Limits how many reset emails one connection can cause, so nobody's inbox can be flooded.
+  const ip = (await headers()).get("cf-connecting-ip") ?? "local";
+  if (!(await allow(db, `auth:reset:${await hashToken(`${env.BETTER_AUTH_SECRET}:${ip}`)}`, 5, 10 * 60_000))) return { error: "tooFast" };
+  try {
+    await auth.api.requestPasswordReset({ body: { email: input.data } });
+  } catch {
+    // Same answer either way: this form must not reveal which addresses have an account.
+  }
+  return { notice: "resetSent" };
+}
+
+export async function resetPassword(token: string, _: FormState, form: FormData): Promise<FormState> {
+  const input = password.safeParse(form.get("password"));
+  if (!input.success) return { error: "invalidPassword" };
+  try {
+    await auth.api.resetPassword({ body: { newPassword: input.data, token: z.string().max(200).parse(token) } });
+  } catch {
+    return { error: "resetExpired" };
+  }
+  return { notice: "passwordChanged" };
 }
