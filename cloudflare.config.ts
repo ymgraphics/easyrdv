@@ -17,6 +17,10 @@ export default defineConfig({
       ENCRYPTION_KEY: bindings.secret(),
       // Public address of the app, used in the links inside emails.
       APP_URL: bindings.text(process.env.APP_URL ?? "http://localhost:5173"),
+      // Cloudflare Email Service. EMAIL_FROM must be an address on a domain onboarded there;
+      // while it is empty no email is sent.
+      EMAIL: bindings.sendEmail(),
+      EMAIL_FROM: bindings.text(process.env.EMAIL_FROM ?? ""),
       // Locally the placeholder id names the simulated database. For a deploy, set
       // D1_DATABASE_ID to the id printed by `cf d1 create`.
       DB: bindings.d1({ name: "easyrdv", id: process.env.D1_DATABASE_ID ?? "00000000-0000-4000-8000-000000000001" }),

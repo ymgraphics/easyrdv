@@ -90,6 +90,16 @@
       "clinicFailed": "Impossible de créer le cabinet. Réessayez."
     }
   },
+  "email": {
+    "verify": {
+      "subject": "Confirmez votre e-mail pour easyrdv",
+      "body": "Bonjour,\n\nOuvrez ce lien pour confirmer votre adresse e-mail et terminer la création de votre compte easyrdv :\n\n{url}\n\nSi vous n'avez pas créé de compte, ignorez cet e-mail."
+    },
+    "invite": {
+      "subject": "Vous êtes invité à rejoindre un cabinet sur easyrdv",
+      "body": "Bonjour,\n\nVous avez été invité à rejoindre un cabinet sur easyrdv. Ouvrez ce lien pour accepter :\n\n{url}\n\nSi vous n'attendiez pas cette invitation, ignorez cet e-mail."
+    }
+  },
   "booking": {
     "title": "Prendre rendez-vous",
     "unavailable": "La prise de rendez-vous en ligne n'est pas encore ouverte pour ce cabinet. Appelez le cabinet pour réserver.",

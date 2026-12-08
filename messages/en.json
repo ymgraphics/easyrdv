@@ -90,6 +90,16 @@
       "clinicFailed": "We could not create the clinic. Try again."
     }
   },
+  "email": {
+    "verify": {
+      "subject": "Confirm your email for easyrdv",
+      "body": "Hello,\n\nOpen this link to confirm your email address and finish creating your easyrdv account:\n\n{url}\n\nIf you did not create an account, ignore this email."
+    },
+    "invite": {
+      "subject": "You are invited to a clinic on easyrdv",
+      "body": "Hello,\n\nYou have been invited to join a clinic on easyrdv. Open this link to accept:\n\n{url}\n\nIf you were not expecting this, ignore this email."
+    }
+  },
   "booking": {
     "title": "Book an appointment",
     "unavailable": "Online booking is not open yet for this clinic. Call the clinic to book.",

@@ -17,7 +17,7 @@ export const roles = {
 };
 export type ClinicRole = keyof typeof roles;
 
-type Mail = { to: string; subject: string; text: string };
+type Mail = { to: string; template: "verify" | "invite"; url: string };
 
 export function authOptions(sendEmail: (mail: Mail) => Promise<void>) {
   return {
@@ -32,7 +32,7 @@ export function authOptions(sendEmail: (mail: Mail) => Promise<void>) {
       sendOnSignIn: true,
       autoSignInAfterVerification: true,
       sendVerificationEmail: async ({ user, url }) => {
-        await sendEmail({ to: user.email, subject: "easyrdv", text: url });
+        await sendEmail({ to: user.email, template: "verify", url });
       },
     },
     session: { expiresIn: 60 * 60 * 24 * 14 },
@@ -43,7 +43,7 @@ export function authOptions(sendEmail: (mail: Mail) => Promise<void>) {
         roles,
         creatorRole: "owner",
         sendInvitationEmail: async ({ email, id }) => {
-          await sendEmail({ to: email, subject: "easyrdv", text: `/accept-invitation/${id}` });
+          await sendEmail({ to: email, template: "invite", url: `/accept-invitation/${id}` });
         },
       }),
       nextCookies(), // must stay last
