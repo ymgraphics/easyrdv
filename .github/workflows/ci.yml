@@ -23,6 +23,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # The root type check covers whatsapp-gateway/ too, which needs its own packages.
+      - run: npm ci --prefix whatsapp-gateway
       - name: Type check
         run: npm run typecheck
       - name: Tests
