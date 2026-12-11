@@ -642,3 +642,29 @@ describe("message switches, receipts and links", () => {
     expect(rows.find((r) => r.id === old)).toMatchObject({ manageNonce: null, manageTokenHash: null });
   });
 });
+
+describe("clinic data export and deletion", () => {
+  it("exports only the clinic's own rows, without manage-link secrets", async () => {
+    const id = await a.scoped.appointments.book({
+      practitionerId: a.practitionerId, serviceId: a.serviceId, patientId: a.patientId, startAt: at("09:00"),
+      status: "confirmed", source: "staff", actor: { type: "system" }, manageNonce: "nonce", manageTokenHash: "hash",
+    });
+    await book(b, "09:00");
+    const data = await a.scoped.settings.exportAll();
+    expect(data.clinic?.id).toBe(a.id);
+    expect(data.patients.map((p) => p.fullName)).toEqual(["Patient clinic-a"]);
+    expect(data.appointments.map((x) => x.id)).toEqual([id]);
+    expect(JSON.stringify(data)).not.toMatch(/"hash"|"nonce"|manageTokenHash|privateNoteEnc/);
+  });
+
+  it("deleting a clinic removes all its data and leaves the other clinic whole", async () => {
+    await book(a, "09:00");
+    await book(b, "09:00");
+    await db.delete(schema.organization).where(eq(schema.organization.id, a.id));
+    for (const table of [schema.clinic, schema.patient, schema.appointment, schema.appointmentSlot, schema.service, schema.practitioner] as const) {
+      const rows: { clinicId?: string; id?: string }[] = await db.select().from(table);
+      expect(rows.some((r) => (r.clinicId ?? r.id) === a.id)).toBe(false);
+      expect(rows.some((r) => (r.clinicId ?? r.id) === b.id)).toBe(true);
+    }
+  });
+});

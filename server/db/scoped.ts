@@ -458,6 +458,40 @@ export function clinicDb(db: Db, clinicId: string) {
       };
     })(),
 
+    settings: {
+      update: (fields: Partial<Pick<typeof schema.clinic.$inferInsert, "name" | "address" | "phone" | "defaultLocale" | "bookingRules" | "privacyPolicy">>) =>
+        db.update(schema.clinic).set(fields).where(eq(schema.clinic.id, clinicId)),
+
+      /** Everything the clinic holds, for the owner to keep or move elsewhere. Secrets stay out:
+       * manage-link hashes, WhatsApp credentials and the unused encrypted note column. */
+      async exportAll() {
+        const mine = eq(schema.clinic.id, clinicId);
+        const [[clinicRow], practitioners, services, hours, daysOff, patients, consents, appointments, history, messages, replies, texts] = await Promise.all([
+          db.select().from(schema.clinic).where(mine),
+          db.select().from(practitioner).where(eq(practitioner.clinicId, clinicId)),
+          db.select().from(service).where(eq(service.clinicId, clinicId)),
+          db.select().from(weeklyHours).where(eq(weeklyHours.clinicId, clinicId)),
+          db.select().from(timeOff).where(eq(timeOff.clinicId, clinicId)),
+          db.select().from(patient).where(eq(patient.clinicId, clinicId)),
+          db.select().from(whatsappConsent).where(eq(whatsappConsent.clinicId, clinicId)),
+          db.select().from(appointment).where(eq(appointment.clinicId, clinicId)),
+          db.select().from(appointmentEvent).where(eq(appointmentEvent.clinicId, clinicId)),
+          db.select().from(notificationMessage).where(eq(notificationMessage.clinicId, clinicId)),
+          db.select().from(inboundMessage).where(eq(inboundMessage.clinicId, clinicId)),
+          db.select().from(notificationTemplate).where(eq(notificationTemplate.clinicId, clinicId)),
+        ]);
+        return {
+          clinic: clinicRow,
+          practitioners, services, weeklyHours: hours, timeOff: daysOff,
+          patients: patients.map(({ privateNoteEnc: _, ...p }) => p),
+          whatsappConsents: consents,
+          appointments: appointments.map(({ manageTokenHash: _h, manageNonce: _n, ...a }) => a),
+          appointmentHistory: history,
+          messages, replies, messageTexts: texts,
+        };
+      },
+    },
+
     branding: (() => {
       const read = async () => (await db.select({ now: schema.clinic.branding, before: schema.clinic.brandingPrevious }).from(schema.clinic).where(eq(schema.clinic.id, clinicId)))[0];
       const write = (next: Branding, before: Branding) => db.update(schema.clinic).set({ branding: next, brandingPrevious: before }).where(eq(schema.clinic.id, clinicId));

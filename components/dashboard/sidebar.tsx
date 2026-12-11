@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart3, CalendarDays, CalendarRange, ClipboardList, Clock, ListChecks, Inbox, LogOut, MessageCircle, Palette, PenLine, Send, Share2, UserCog, Users } from "lucide-react";
+import { BarChart3, CalendarDays, CalendarRange, ClipboardList, Clock, ListChecks, Inbox, LogOut, MessageCircle, Palette, PenLine, Send, Settings, Share2, UserCog, Users } from "lucide-react";
 import { signOut } from "@/server/auth/actions";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -22,6 +22,7 @@ const ITEMS = [
   { href: "/dashboard/branding", key: "branding", icon: Palette, owner: true },
   { href: "/dashboard/share", key: "share", icon: Share2 },
   { href: "/dashboard/analytics", key: "analytics", icon: BarChart3, owner: true },
+  { href: "/dashboard/settings", key: "settings", icon: Settings, owner: true },
 ] as const;
 
 export function Sidebar({ clinicName, owner }: { clinicName: string; owner: boolean }) {

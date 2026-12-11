@@ -13,12 +13,13 @@ easyrdv is built in seven phases. This page says where it stands. Details of eac
 - Share: link, WhatsApp share, QR code (PNG, SVG), printable poster, website widget, links per channel
 - Deploy guide, Docker files for the WhatsApp gateway, continuous integration on GitHub
 - Branding: colour, logo, cover, welcome text, link preview picture, live preview, undo
+- Settings: clinic details, booking rules, privacy policy per language, full data export, clinic deletion
 - French, Arabic and English
 
 ## Next
 
 1. **More branding:** fonts, page templates, practitioner photos, contact and social links, custom domain
-2. **Settings:** clinic details, booking rules, privacy policy, data export and deletion
+2. **Privacy follow-ups:** retention period with automatic anonymisation, export and deletion of one patient
 3. **Calendar:** day and month views, move a visit by dragging, click a free time to book, a filter per practitioner
 4. **Practitioners:** their own calendar, hours and patients
 5. **Security:** two-step sign-in, audit log, bot protection on the booking page

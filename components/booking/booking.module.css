@@ -287,3 +287,8 @@
 .credit a {
   color: inherit;
 }
+
+.inlineLink {
+  color: var(--foreground);
+  text-decoration: underline;
+}

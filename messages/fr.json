@@ -1,7 +1,7 @@
 {
   "app": { "name": "easyrdv", "tagline": "Prise de rendez-vous en ligne pour médecins, avec rappels WhatsApp." },
   "language": { "label": "Langue", "fr": "Français", "ar": "العربية", "en": "English" },
-  "nav": { "main": "Tableau de bord", "today": "Aujourd'hui", "calendar": "Agenda", "toSend": "À envoyer", "inbox": "Réponses", "messages": "Textes des messages", "whatsapp": "WhatsApp", "analytics": "Statistiques", "appointments": "Rendez-vous", "patients": "Patients", "services": "Prestations", "availability": "Disponibilités", "team": "Équipe", "signOut": "Se déconnecter", "share": "Partager", "branding": "Image de marque" },
+  "nav": { "main": "Tableau de bord", "today": "Aujourd'hui", "calendar": "Agenda", "toSend": "À envoyer", "inbox": "Réponses", "messages": "Textes des messages", "whatsapp": "WhatsApp", "analytics": "Statistiques", "appointments": "Rendez-vous", "patients": "Patients", "services": "Prestations", "availability": "Disponibilités", "team": "Équipe", "signOut": "Se déconnecter", "share": "Partager", "branding": "Image de marque", "settings": "Paramètres" },
   "branding": {
     "title": "Image de marque",
     "lead": "Votre logo, une photo de couverture, votre couleur et un texte d'accueil sur votre page de rendez-vous et votre affiche. Les changements sont visibles par les patients dès l'enregistrement.",
@@ -43,6 +43,58 @@
       "label": "Aperçu",
       "text": "Aperçu : la page de rendez-vous vue par les patients",
       "button": "Confirmer le rendez-vous"
+    }
+  },
+  "privacyPage": {
+    "title": "Politique de confidentialité",
+    "back": "Retour à la prise de rendez-vous",
+    "default": "{clinic} utilise votre nom et votre numéro de téléphone uniquement pour gérer vos rendez-vous : les confirmer, vous les rappeler et vous prévenir si un horaire change. Les messages WhatsApp ne sont envoyés que si vous l'avez accepté, et vous pouvez demander au cabinet de les arrêter à tout moment. Vos données ne sont ni partagées ni vendues. Pour consulter, corriger ou supprimer vos données, contactez le cabinet."
+  },
+  "settings": {
+    "title": "Paramètres",
+    "lead": "Les informations du cabinet, les règles de réservation, la politique de confidentialité et vos données.",
+    "ownerOnly": "Seul le titulaire du cabinet peut modifier les paramètres.",
+    "save": "Enregistrer",
+    "details": {
+      "title": "Informations du cabinet",
+      "name": "Nom du cabinet",
+      "phone": "Téléphone",
+      "address": "Adresse",
+      "addressHint": "Affichée sur la page de rendez-vous et sur l'affiche.",
+      "language": "Langue par défaut",
+      "slug": "Votre lien de rendez-vous se termine par /{slug}. Il ne peut pas encore être changé, pour que les liens et QR codes déjà partagés continuent de fonctionner."
+    },
+    "rules": {
+      "title": "Règles de réservation",
+      "text": "Comment les patients réservent, déplacent et annulent en ligne. L'équipe peut toujours tout réserver depuis le tableau de bord.",
+      "step": "Horaires de début toutes les (minutes)",
+      "stepHint": "30 donne 9:00, 9:30, 10:00…",
+      "notice": "Délai minimum (heures)",
+      "noticeHint": "Combien de temps avant un rendez-vous la réservation en ligne se ferme.",
+      "advance": "Réservation jusqu'à (jours à l'avance)",
+      "perDay": "Réservations en ligne par jour au maximum",
+      "perDayHint": "Laissez vide pour ne pas limiter.",
+      "perPatient": "Rendez-vous à venir par patient au maximum",
+      "cancel": "Les patients peuvent annuler jusqu'à (heures avant)",
+      "reschedule": "Les patients peuvent changer l'horaire jusqu'à (heures avant)",
+      "autoConfirm": "Confirmer les réservations en ligne aussitôt (sinon l'équipe confirme chacune)"
+    },
+    "privacy": {
+      "title": "Politique de confidentialité",
+      "text": "Proposée aux patients depuis le formulaire de réservation. Sans elle, les patients voient un court texte par défaut qui dit ce qu'easyrdv fait de leurs données. Vérifiez-la au regard de la loi sur la protection des données là où vous exercez (au Maroc, la loi 09-08).",
+      "label": "Politique de confidentialité en {language}"
+    },
+    "data": {
+      "title": "Vos données",
+      "text": "Téléchargez tout ce que contient votre cabinet dans un seul fichier JSON : patients, rendez-vous et leur historique, messages, prestations et horaires. Conservez-le en lieu sûr : il contient les données des patients. Chaque téléchargement est enregistré.",
+      "export": "Télécharger toutes les données"
+    },
+    "delete": {
+      "title": "Supprimer le cabinet",
+      "text": "Supprime le cabinet et tout son contenu immédiatement : patients, rendez-vous, messages et accès de l'équipe. Les liens des patients cessent de fonctionner. C'est irréversible. Téléchargez vos données d'abord.",
+      "confirm": "Pour confirmer, tapez l'adresse du cabinet : {slug}",
+      "button": "Supprimer définitivement le cabinet",
+      "question": "Supprimer définitivement {clinic} et toutes ses données ? C'est irréversible."
     }
   },
   "share": {
@@ -101,6 +153,10 @@
       "notAllowed": "Seul le propriétaire du cabinet peut faire cela.",
       "riskNeeded": "Cochez la case pour confirmer que vous comprenez le risque.",
       "invalidText": "Écrivez un texte de 10 à 600 caractères.",
+      "invalidDetails": "Vérifiez le nom (2 à 80 caractères), l'adresse et le téléphone (chiffres, espaces et + uniquement).",
+      "invalidRules": "Vérifiez les nombres : chacun doit être un nombre entier dans les limites indiquées.",
+      "invalidPolicy": "Gardez chaque politique de confidentialité sous 10 000 caractères.",
+      "confirmSlug": "Tapez l'adresse du cabinet exactement comme indiqué pour confirmer.",
       "invalidImage": "Cette image ne peut pas être utilisée. Choisissez une image PNG, JPEG ou WebP, plus légère si besoin.",
       "invalidBrand": "Vérifiez la couleur et gardez chaque texte d'accueil sous 300 caractères.",
       "unknownVariable": "Le texte contient un mot entre accolades que l'application ne connaît pas. Vérifiez l'orthographe.",
@@ -248,6 +304,7 @@
     "fields": { "name": "Nom complet", "phone": "Numéro de mobile", "firstVisit": "C'est ma première visite dans ce cabinet" },
     "hints": { "phone": "Par exemple 0612 345 678, ou +33 6 12 34 56 78 depuis l'étranger." },
     "consent": {
+      "readPolicy": "Lire la politique de confidentialité",
       "privacy": "J'accepte que le cabinet utilise mon nom et mon numéro de téléphone pour gérer ce rendez-vous.",
       "whatsapp": "Envoyez-moi la confirmation et les rappels sur WhatsApp"
     },

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Alert } from "@/components/arc/alert/alert";
 import { Button } from "@/components/arc/button/button";
 import { Input } from "@/components/arc/input/input";
+import { Link } from "@/i18n/navigation";
 import { bookAppointment, holdSlot } from "@/server/booking/actions";
 import styles from "./booking.module.css";
 
@@ -48,7 +49,13 @@ export function BookingForm({ slug, serviceId, startAt, sourceTag }: { slug: str
       </label>
       <label className={styles.check}>
         <input type="checkbox" name="privacy" required defaultChecked={!!state?.values.privacy} />
-        {t("consent.privacy")}
+        <span>
+          {t("consent.privacy")}{" "}
+          {/* A new tab, so the patient does not lose what they typed. */}
+          <Link href={`/${slug}/privacy`} target="_blank" className={styles.inlineLink}>
+            {t("consent.readPolicy")}
+          </Link>
+        </span>
       </label>
       <label className={styles.check}>
         <input type="checkbox" name="whatsapp" defaultChecked={!!state?.values.whatsapp} />

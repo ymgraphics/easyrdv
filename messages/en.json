@@ -1,7 +1,7 @@
 {
   "app": { "name": "easyrdv", "tagline": "Online appointments for doctors, with WhatsApp reminders." },
   "language": { "label": "Language", "fr": "Français", "ar": "العربية", "en": "English" },
-  "nav": { "main": "Dashboard", "today": "Today", "calendar": "Calendar", "toSend": "To send", "inbox": "Inbox", "messages": "Message texts", "whatsapp": "WhatsApp", "analytics": "Analytics", "appointments": "Appointments", "patients": "Patients", "services": "Services", "availability": "Availability", "team": "Team", "signOut": "Sign out", "share": "Share", "branding": "Branding" },
+  "nav": { "main": "Dashboard", "today": "Today", "calendar": "Calendar", "toSend": "To send", "inbox": "Inbox", "messages": "Message texts", "whatsapp": "WhatsApp", "analytics": "Analytics", "appointments": "Appointments", "patients": "Patients", "services": "Services", "availability": "Availability", "team": "Team", "signOut": "Sign out", "share": "Share", "branding": "Branding", "settings": "Settings" },
   "branding": {
     "title": "Branding",
     "lead": "Your logo, a cover picture, your colour and a welcome text on your booking page and poster. Changes reach patients as soon as you save.",
@@ -43,6 +43,58 @@
       "label": "Preview",
       "text": "Preview: the booking page as patients see it",
       "button": "Confirm appointment"
+    }
+  },
+  "privacyPage": {
+    "title": "Privacy policy",
+    "back": "Back to booking",
+    "default": "{clinic} uses your name and phone number only to manage your appointments: to confirm them, remind you and contact you if a time changes. Messages on WhatsApp are sent only if you agreed, and you can ask the clinic to stop them at any time. Your details are not shared or sold. To see, correct or delete your details, contact the clinic."
+  },
+  "settings": {
+    "title": "Settings",
+    "lead": "Your clinic's details, booking rules, privacy policy and data.",
+    "ownerOnly": "Only the clinic's owner can change the settings.",
+    "save": "Save",
+    "details": {
+      "title": "Clinic details",
+      "name": "Clinic name",
+      "phone": "Phone",
+      "address": "Address",
+      "addressHint": "Shown on the booking page and the poster.",
+      "language": "Default language",
+      "slug": "Your booking link ends with /{slug}. It cannot be changed yet, so links and QR codes you already shared keep working."
+    },
+    "rules": {
+      "title": "Booking rules",
+      "text": "How patients can book, change and cancel online. Staff can still book anything from the dashboard.",
+      "step": "Start times every (minutes)",
+      "stepHint": "30 gives 9:00, 9:30, 10:00…",
+      "notice": "Minimum notice (hours)",
+      "noticeHint": "How long before a visit online booking closes.",
+      "advance": "Book up to (days ahead)",
+      "perDay": "Online bookings per day at most",
+      "perDayHint": "Leave empty for no limit.",
+      "perPatient": "Upcoming visits per patient at most",
+      "cancel": "Patients can cancel up to (hours before)",
+      "reschedule": "Patients can change the time up to (hours before)",
+      "autoConfirm": "Confirm online bookings at once (otherwise staff confirm each one)"
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "text": "Shown to patients from the booking form. Without one, patients see a short default text that says what easyrdv does with their details. Check it against the data-protection law where you practise (in Morocco, law 09-08).",
+      "label": "Privacy policy in {language}"
+    },
+    "data": {
+      "title": "Your data",
+      "text": "Download everything your clinic holds as one JSON file: patients, appointments and their history, messages, services and hours. Keep it safe: it contains patients' details. Each download is recorded.",
+      "export": "Download all data"
+    },
+    "delete": {
+      "title": "Delete the clinic",
+      "text": "Deletes the clinic and everything in it at once: patients, appointments, messages and team access. Patients' links stop working. This cannot be undone. Download your data first.",
+      "confirm": "To confirm, type the clinic's address: {slug}",
+      "button": "Delete the clinic for good",
+      "question": "Delete {clinic} and all its data for good? This cannot be undone."
     }
   },
   "share": {
@@ -101,6 +153,10 @@
       "notAllowed": "Only the clinic's owner can do this.",
       "riskNeeded": "Tick the box to confirm that you understand the risk.",
       "invalidText": "Write a text of 10 to 600 characters.",
+      "invalidDetails": "Check the name (2 to 80 characters), the address and the phone number (digits, spaces and + only).",
+      "invalidRules": "Check the numbers: each must be a whole number within the limits shown.",
+      "invalidPolicy": "Keep each privacy policy under 10,000 characters.",
+      "confirmSlug": "Type the clinic's address exactly as shown to confirm.",
       "invalidImage": "This picture could not be used. Choose a PNG, JPEG or WebP image, and try a smaller one.",
       "invalidBrand": "Check the colour and keep each welcome text under 300 characters.",
       "unknownVariable": "The text contains a word in braces that the app does not know. Check the spelling.",
@@ -248,6 +304,7 @@
     "fields": { "name": "Full name", "phone": "Mobile number", "firstVisit": "This is my first visit to this clinic" },
     "hints": { "phone": "For example 0612 345 678, or +33 6 12 34 56 78 from abroad." },
     "consent": {
+      "readPolicy": "Read the privacy policy",
       "privacy": "I agree that the clinic uses my name and phone number to manage this appointment.",
       "whatsapp": "Send my confirmation and reminders on WhatsApp"
     },
