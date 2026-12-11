@@ -1,3 +1,4 @@
+import { env } from "cloudflare:workers";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
@@ -8,6 +9,7 @@ import { BookingShell } from "@/components/booking/booking-shell";
 import { FunnelBeacon } from "@/components/booking/funnel-beacon";
 import styles from "@/components/booking/booking.module.css";
 import { Link } from "@/i18n/navigation";
+import { brandingOf, imageUrl } from "@/lib/branding";
 import { addDaysTo, daySlots, localDate } from "@/lib/slots";
 import { sourceTagOf } from "@/server/analytics/funnel";
 import { rescheduleAppointment } from "@/server/booking/actions";
@@ -24,9 +26,23 @@ type Props = {
 };
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
-  const ctx = await bookingContext((await params).slug);
-  // A reschedule address carries the manage token: keep it out of referrers and search engines.
-  return ctx ? { title: ctx.clinic.name, referrer: "no-referrer", robots: { index: !("reschedule" in (await searchParams)) } } : {};
+  const { locale, slug } = await params;
+  const ctx = await bookingContext(slug);
+  if (!ctx) return {};
+  const { clinic } = ctx;
+  const brand = brandingOf(clinic.branding);
+  const t = await getTranslations({ locale, namespace: "booking" });
+  // What WhatsApp and social apps show when the link is shared: the cover is cut to 1200 x 630 for this.
+  const description = (brand.welcome?.[locale as "fr"] || t("preview", { clinic: clinic.name })).replace(/\s+/g, " ");
+  const images = brand.cover ? [{ url: new URL(imageUrl(clinic.id, "cover", brand.cover), env.APP_URL).href, width: 1200, height: 630 }] : undefined;
+  return {
+    title: clinic.name,
+    description,
+    openGraph: { title: clinic.name, description, images, type: "website" },
+    // A reschedule address carries the manage token: keep it out of referrers and search engines.
+    referrer: "no-referrer",
+    robots: { index: !("reschedule" in (await searchParams)) },
+  };
 }
 
 // Every step is a plain link that adds one choice to the address, so choosing a service, a day
@@ -66,7 +82,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
 
   if (!practitioner || all.length === 0) {
     return (
-      <BookingShell clinicName={clinic.name} href={{ pathname: path }}>
+      <BookingShell clinic={clinic} href={{ pathname: path }}>
         {heading}
         <p className={styles.muted}>{t("unavailable")}</p>
       </BookingShell>
@@ -74,9 +90,12 @@ export default async function BookingPage({ params, searchParams }: Props) {
   }
 
   if (!service) {
+    // Plain text the owner wrote: React escapes it, and line breaks are kept by CSS.
+    const welcome = brandingOf(clinic.branding).welcome?.[locale as "fr"];
     return (
-      <BookingShell clinicName={clinic.name} href={{ pathname: path }}>
+      <BookingShell clinic={clinic} href={{ pathname: path }}>
         {heading}
+        {welcome ? <p className={styles.welcome}>{welcome}</p> : null}
         <FunnelBeacon slug={slug} reached={1} src={src} />
         <h2 className={styles.step}>{t("steps.service")}</h2>
         <ul className={styles.list}>
@@ -139,7 +158,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
 
   if (chosen) {
     return (
-      <BookingShell clinicName={clinic.name} href={here}>
+      <BookingShell clinic={clinic} href={here}>
         {heading}
         {token ? null : <FunnelBeacon slug={slug} reached={3} src={src} />}
         {summary}
@@ -163,7 +182,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
 
   const later = addDaysTo(from, WINDOW);
   return (
-    <BookingShell clinicName={clinic.name} href={here}>
+    <BookingShell clinic={clinic} href={here}>
       {heading}
       {token ? null : <FunnelBeacon slug={slug} reached={one("service") ? 2 : 1} src={src} />}
       {summary}

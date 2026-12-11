@@ -1,7 +1,50 @@
 {
   "app": { "name": "easyrdv", "tagline": "Prise de rendez-vous en ligne pour médecins, avec rappels WhatsApp." },
   "language": { "label": "Langue", "fr": "Français", "ar": "العربية", "en": "English" },
-  "nav": { "main": "Tableau de bord", "today": "Aujourd'hui", "calendar": "Agenda", "toSend": "À envoyer", "inbox": "Réponses", "messages": "Textes des messages", "whatsapp": "WhatsApp", "analytics": "Statistiques", "appointments": "Rendez-vous", "patients": "Patients", "services": "Prestations", "availability": "Disponibilités", "team": "Équipe", "signOut": "Se déconnecter", "share": "Partager" },
+  "nav": { "main": "Tableau de bord", "today": "Aujourd'hui", "calendar": "Agenda", "toSend": "À envoyer", "inbox": "Réponses", "messages": "Textes des messages", "whatsapp": "WhatsApp", "analytics": "Statistiques", "appointments": "Rendez-vous", "patients": "Patients", "services": "Prestations", "availability": "Disponibilités", "team": "Équipe", "signOut": "Se déconnecter", "share": "Partager", "branding": "Image de marque" },
+  "branding": {
+    "title": "Image de marque",
+    "lead": "Votre logo, une photo de couverture, votre couleur et un texte d'accueil sur votre page de rendez-vous et votre affiche. Les changements sont visibles par les patients dès l'enregistrement.",
+    "ownerOnly": "Seul le titulaire du cabinet peut modifier l'image de marque.",
+    "save": "Enregistrer",
+    "languages": {
+      "fr": "français",
+      "ar": "arabe",
+      "en": "anglais"
+    },
+    "images": {
+      "title": "Images",
+      "text": "Elles sont redimensionnées dans votre navigateur avant l'envoi, et leurs informations cachées (lieu, appareil) sont supprimées.",
+      "logo": "Logo",
+      "logoHint": "Un format carré convient le mieux. Affiché à côté de votre nom et sur l'affiche.",
+      "cover": "Photo de couverture",
+      "coverHint": "Recadrée en 1200 × 630. Affichée en haut de la page de rendez-vous et dans l'aperçu du lien sur WhatsApp.",
+      "remove": "Retirer",
+      "uploading": "Envoi de l'image…",
+      "error": "Cette image ne peut pas être utilisée. Choisissez une image PNG, JPEG ou WebP, plus légère si besoin."
+    },
+    "style": {
+      "title": "Couleur et textes",
+      "color": "Couleur principale",
+      "noColor": "Utiliser la couleur par défaut",
+      "defaultColor": "Aucune couleur choisie : la page reste en noir et blanc.",
+      "lowContrast": "Le texte sur cette couleur est difficile à lire (contraste inférieur au niveau WCAG AA de 4,5 pour 1). Choisissez une teinte plus foncée ou plus claire.",
+      "welcome": "Texte d'accueil en {language}",
+      "credit": "Afficher « Rendez-vous avec easyrdv » en bas de la page"
+    },
+    "history": {
+      "title": "Annuler et réinitialiser",
+      "text": "Annuler rétablit la couleur et les textes d'avant le dernier enregistrement. Réinitialiser revient à l'apparence par défaut. Les images restent jusqu'à ce que vous les retiriez.",
+      "undo": "Annuler le dernier changement",
+      "reset": "Réinitialiser",
+      "confirmReset": "Revenir à l'apparence par défaut pour la couleur, les textes et les images ? Annuler pourra rétablir la couleur et les textes."
+    },
+    "preview": {
+      "label": "Aperçu",
+      "text": "Aperçu : la page de rendez-vous vue par les patients",
+      "button": "Confirmer le rendez-vous"
+    }
+  },
   "share": {
     "title": "Partager",
     "lead": "Votre lien de rendez-vous, prêt pour WhatsApp, la salle d'attente, votre site et les réseaux sociaux. Chaque version indique aux statistiques d'où viennent les rendez-vous.",
@@ -58,6 +101,8 @@
       "notAllowed": "Seul le propriétaire du cabinet peut faire cela.",
       "riskNeeded": "Cochez la case pour confirmer que vous comprenez le risque.",
       "invalidText": "Écrivez un texte de 10 à 600 caractères.",
+      "invalidImage": "Cette image ne peut pas être utilisée. Choisissez une image PNG, JPEG ou WebP, plus légère si besoin.",
+      "invalidBrand": "Vérifiez la couleur et gardez chaque texte d'accueil sous 300 caractères.",
       "unknownVariable": "Le texte contient un mot entre accolades que l'application ne connaît pas. Vérifiez l'orthographe.",
       "invalidService": "Saisissez un nom, une durée de 5 à 480 minutes par pas de 5, et un prix de 0 ou plus.",
       "serviceInUse": "Cette prestation a des rendez-vous et ne peut pas être supprimée. Décochez la réservation en ligne pour la masquer aux patients.",
@@ -183,6 +228,8 @@
     }
   },
   "booking": {
+    "credit": "Rendez-vous avec <app>easyrdv</app>",
+    "preview": "Prenez rendez-vous chez {clinic} en ligne, en moins d'une minute.",
     "title": "Prendre rendez-vous",
     "unavailable": "La prise de rendez-vous en ligne n'est pas encore ouverte pour ce cabinet. Appelez le cabinet pour réserver.",
     "steps": { "service": "Choisissez une prestation", "day": "Choisissez un jour", "time": "Horaires libres le {date}", "details": "Vos coordonnées" },

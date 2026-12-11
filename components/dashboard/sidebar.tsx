@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart3, CalendarDays, CalendarRange, ClipboardList, Clock, ListChecks, Inbox, LogOut, MessageCircle, PenLine, Send, Share2, UserCog, Users } from "lucide-react";
+import { BarChart3, CalendarDays, CalendarRange, ClipboardList, Clock, ListChecks, Inbox, LogOut, MessageCircle, Palette, PenLine, Send, Share2, UserCog, Users } from "lucide-react";
 import { signOut } from "@/server/auth/actions";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -19,6 +19,7 @@ const ITEMS = [
   { href: "/dashboard/team", key: "team", icon: UserCog },
   { href: "/dashboard/messages", key: "messages", icon: PenLine },
   { href: "/dashboard/whatsapp", key: "whatsapp", icon: MessageCircle },
+  { href: "/dashboard/branding", key: "branding", icon: Palette, owner: true },
   { href: "/dashboard/share", key: "share", icon: Share2 },
   { href: "/dashboard/analytics", key: "analytics", icon: BarChart3, owner: true },
 ] as const;

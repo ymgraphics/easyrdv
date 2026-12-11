@@ -4,6 +4,11 @@
   padding: 16px 16px 48px;
   box-sizing: border-box;
   background: var(--surface-muted);
+  /* The clinic's colour, set inline from its branding; without one the app's own colours stay. */
+  --accent: var(--brand, var(--foreground));
+  --accent-text: var(--brand-text, var(--background));
+  --button-primary: var(--accent);
+  --button-primary-text: var(--accent-text);
 }
 
 .column {
@@ -22,6 +27,9 @@
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   color: var(--text-secondary);
   font-size: var(--text-sm);
   font-weight: 500;
@@ -172,9 +180,9 @@
 }
 
 .chip[aria-current="true"] {
-  border-color: var(--foreground);
-  background: var(--foreground);
-  color: var(--background);
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
 }
 
 .chip[aria-current="true"] small {
@@ -230,7 +238,7 @@
   width: 20px;
   height: 20px;
   margin: 2px 0 0;
-  accent-color: var(--foreground);
+  accent-color: var(--accent);
 }
 
 /* Honeypot: off screen for people and assistive tech, still in the form for scripts. */
@@ -246,4 +254,36 @@
   background: var(--surface-muted);
   font-size: var(--text-sm);
   overflow-wrap: anywhere;
+}
+
+.logo {
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 8px;
+  object-fit: contain;
+}
+
+.cover {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1200 / 630;
+  border-radius: var(--radius-surface);
+  object-fit: cover;
+}
+
+.welcome {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.credit {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-xs, 12px);
+  text-align: center;
+}
+
+.credit a {
+  color: inherit;
 }

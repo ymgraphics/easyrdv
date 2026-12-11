@@ -1,0 +1,117 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 760px) minmax(260px, 360px);
+  align-items: start;
+  gap: 24px;
+}
+
+@media (max-width: 1100px) {
+  .layout {
+    grid-template-columns: minmax(0, 760px);
+  }
+}
+
+.image {
+  display: grid;
+  gap: 8px;
+  padding-block-end: 12px;
+  border-block-end: 1px solid var(--border-subtle);
+}
+
+.color {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+
+.swatch {
+  inline-size: 88px;
+  block-size: 44px;
+  padding: 2px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+
+/* Sticks beside the form on wide screens, so every change shows without scrolling. */
+.previewColumn {
+  position: sticky;
+  inset-block-start: 16px;
+  display: grid;
+  gap: 8px;
+}
+
+/* The booking page in miniature, with the same variables the real page reads. */
+.preview {
+  --accent: var(--brand, var(--foreground));
+  --accent-text: var(--brand-text, var(--background));
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-surface);
+  background: var(--surface-muted);
+  font-size: var(--text-sm);
+}
+
+.previewTop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.previewTop img {
+  border-radius: 6px;
+  object-fit: contain;
+}
+
+.previewCover {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 1200 / 630;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.previewCard {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.previewWelcome {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.previewChip {
+  justify-self: start;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 500;
+}
+
+.previewButton {
+  display: grid;
+  place-items: center;
+  min-block-size: 40px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.previewCredit {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 11px;
+  text-align: center;
+}

@@ -1,7 +1,50 @@
 {
   "app": { "name": "easyrdv", "tagline": "Online appointments for doctors, with WhatsApp reminders." },
   "language": { "label": "Language", "fr": "Français", "ar": "العربية", "en": "English" },
-  "nav": { "main": "Dashboard", "today": "Today", "calendar": "Calendar", "toSend": "To send", "inbox": "Inbox", "messages": "Message texts", "whatsapp": "WhatsApp", "analytics": "Analytics", "appointments": "Appointments", "patients": "Patients", "services": "Services", "availability": "Availability", "team": "Team", "signOut": "Sign out", "share": "Share" },
+  "nav": { "main": "Dashboard", "today": "Today", "calendar": "Calendar", "toSend": "To send", "inbox": "Inbox", "messages": "Message texts", "whatsapp": "WhatsApp", "analytics": "Analytics", "appointments": "Appointments", "patients": "Patients", "services": "Services", "availability": "Availability", "team": "Team", "signOut": "Sign out", "share": "Share", "branding": "Branding" },
+  "branding": {
+    "title": "Branding",
+    "lead": "Your logo, a cover picture, your colour and a welcome text on your booking page and poster. Changes reach patients as soon as you save.",
+    "ownerOnly": "Only the clinic's owner can change the branding.",
+    "save": "Save",
+    "languages": {
+      "fr": "French",
+      "ar": "Arabic",
+      "en": "English"
+    },
+    "images": {
+      "title": "Pictures",
+      "text": "They are resized in your browser before they are sent, and their hidden details (place, camera) are removed.",
+      "logo": "Logo",
+      "logoHint": "Square works best. Shown next to your name and on the poster.",
+      "cover": "Cover picture",
+      "coverHint": "Cut to 1200 × 630. Shown at the top of the booking page and in the link preview on WhatsApp.",
+      "remove": "Remove",
+      "uploading": "Sending the picture…",
+      "error": "This picture could not be used. Choose a PNG, JPEG or WebP image, and try a smaller one."
+    },
+    "style": {
+      "title": "Colour and texts",
+      "color": "Main colour",
+      "noColor": "Use the default colour",
+      "defaultColor": "No colour chosen: the page stays black and white.",
+      "lowContrast": "Text on this colour is hard to read (below the WCAG AA contrast of 4.5 to 1). Choose a darker or a lighter shade.",
+      "welcome": "Welcome text in {language}",
+      "credit": "Show \"Booking by easyrdv\" at the bottom of the page"
+    },
+    "history": {
+      "title": "Undo and reset",
+      "text": "Undo brings back the colour and texts as they were before the last save. Reset goes back to the default look. Pictures stay until you remove them.",
+      "undo": "Undo the last change",
+      "reset": "Reset to default",
+      "confirmReset": "Reset the colour, texts and pictures to the default look? Undo can bring the colour and texts back."
+    },
+    "preview": {
+      "label": "Preview",
+      "text": "Preview: the booking page as patients see it",
+      "button": "Confirm appointment"
+    }
+  },
   "share": {
     "title": "Share",
     "lead": "Your booking link, ready for WhatsApp, your waiting room, your website and social media. Each version tells Analytics where bookings come from.",
@@ -58,6 +101,8 @@
       "notAllowed": "Only the clinic's owner can do this.",
       "riskNeeded": "Tick the box to confirm that you understand the risk.",
       "invalidText": "Write a text of 10 to 600 characters.",
+      "invalidImage": "This picture could not be used. Choose a PNG, JPEG or WebP image, and try a smaller one.",
+      "invalidBrand": "Check the colour and keep each welcome text under 300 characters.",
       "unknownVariable": "The text contains a word in braces that the app does not know. Check the spelling.",
       "invalidService": "Enter a name, a duration from 5 to 480 minutes in steps of 5, and a price of 0 or more.",
       "serviceInUse": "This service has appointments, so it cannot be removed. Untick online booking to hide it from patients.",
@@ -183,6 +228,8 @@
     }
   },
   "booking": {
+    "credit": "Booking by <app>easyrdv</app>",
+    "preview": "Book an appointment at {clinic} online, in under a minute.",
     "title": "Book an appointment",
     "unavailable": "Online booking is not open yet for this clinic. Call the clinic to book.",
     "steps": { "service": "Choose a service", "day": "Choose a day", "time": "Free times on {date}", "details": "Your details" },

@@ -4,6 +4,7 @@ import { renderSVG } from "uqr";
 import { CopyField, PngDownload, PrintButton } from "@/components/dashboard/share-tools";
 import share from "@/components/dashboard/share.module.css";
 import styles from "@/components/dashboard/setup.module.css";
+import { brandingOf, brandStyle, imageUrl } from "@/lib/branding";
 import { requireClinic } from "@/server/auth/session";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +18,7 @@ export default async function SharePage({ params }: { params: Promise<{ locale: 
   setRequestLocale(locale);
   const { clinic } = await requireClinic(locale);
   const t = await getTranslations("share");
+  const brand = brandingOf(clinic.branding);
 
   const link = `${env.APP_URL.replace(/\/$/, "")}/${clinic.slug}`;
   const tagged = (src: string) => `${link}?src=${src}`;
@@ -61,7 +63,8 @@ export default async function SharePage({ params }: { params: Promise<{ locale: 
         <section className={styles.card}>
           <h2 className={styles.cardTitle}>{t("poster.title")}</h2>
           <p className={styles.muted}>{t("poster.text")}</p>
-          <div className={share.poster}>
+          <div className={share.poster} style={brandStyle(brand)}>
+            {brand.logo ? <img className={share.posterLogo} src={imageUrl(clinic.id, "logo", brand.logo)} alt="" width={96} height={96} /> : null}
             <p className={share.posterName}>{clinic.name}</p>
             <p>{t("poster.headline")}</p>
             <div className={share.posterQr} dangerouslySetInnerHTML={{ __html: renderSVG(tagged("poster")) }} />

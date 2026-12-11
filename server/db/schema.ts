@@ -7,7 +7,7 @@
 // every clinic-owned table carries clinic_id and is only reached through the scoped data layer.
 import { sql } from "drizzle-orm";
 import { organization, user } from "./auth-schema";
-import { index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { blob, index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 const id = () => text().primaryKey().$defaultFn(() => crypto.randomUUID());
 const ts = () => integer({ mode: "timestamp_ms" });
@@ -280,6 +280,16 @@ export const funnelEvent = sqliteTable("funnel_event", {
   // One row per visitor, step and day: a reload or the back button counts once.
   uniqueIndex("funnel_once").on(t.clinicId, t.sessionHash, t.step),
 ]);
+
+// A clinic's logo and cover, a few hundred kilobytes at most, already resized by the browser.
+// shortcut: kept in D1 next to the rest, move to R2 when practitioner photos or galleries arrive
+export const clinicImage = sqliteTable("clinic_image", {
+  clinicId: clinicId(),
+  kind: text({ enum: ["logo", "cover"] }).notNull(),
+  contentType: text().notNull(),
+  data: blob({ mode: "buffer" }).notNull(),
+  createdAt: createdAt(),
+}, (t) => [primaryKey({ columns: [t.clinicId, t.kind] })]);
 
 // clinicId is null for platform-level actions.
 export const auditLog = sqliteTable("audit_log", {

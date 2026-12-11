@@ -41,7 +41,7 @@ export default async function ManagePage({ params, searchParams }: Props) {
   const whatsapp = number ? `https://wa.me/${number.replace(/\D/g, "")}?text=${encodeURIComponent(hello)}` : null;
 
   return (
-    <BookingShell clinicName={clinic.name} href={{ pathname: path }}>
+    <BookingShell clinic={clinic} href={{ pathname: path }}>
       <h1 className={styles.title}>{t("manage.title")}</h1>
       {appointment.status === "confirmed" ? (
         <Alert tone="success" title={t("manage.confirmed.title")}>{t("manage.confirmed.body")}</Alert>

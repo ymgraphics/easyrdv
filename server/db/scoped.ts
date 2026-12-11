@@ -5,6 +5,7 @@ import { TZDate } from "@date-fns/tz";
 import { and, count, desc, eq, gt, gte, inArray, isNull, lt, notExists, or, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { alias } from "drizzle-orm/sqlite-core";
+import { type BrandImage, type Branding, brandingOf, brandingSchema } from "@/lib/branding";
 import { isOn, type MESSAGE_KEYS } from "@/lib/messages";
 import { localDate } from "@/lib/slots";
 import * as schema from "./schema";
@@ -454,6 +455,33 @@ export function clinicDb(db: Db, clinicId: string) {
           const [row] = await db.select({ switches: schema.clinic.messageSwitches }).from(schema.clinic).where(eq(schema.clinic.id, clinicId));
           await db.update(schema.clinic).set({ messageSwitches: { ...row?.switches, [key]: on } }).where(eq(schema.clinic.id, clinicId));
         },
+      };
+    })(),
+
+    branding: (() => {
+      const read = async () => (await db.select({ now: schema.clinic.branding, before: schema.clinic.brandingPrevious }).from(schema.clinic).where(eq(schema.clinic.id, clinicId)))[0];
+      const write = (next: Branding, before: Branding) => db.update(schema.clinic).set({ branding: next, brandingPrevious: before }).where(eq(schema.clinic.id, clinicId));
+      return {
+        get: async () => brandingOf((await read())?.now),
+        /** Saves a new brand and keeps the one it replaces, for one-click undo. */
+        async save(next: Branding) {
+          await write(brandingSchema.parse(next), brandingOf((await read())?.now));
+        },
+        /** Swaps the brand with the one before it, so a second undo brings the change back. Only one file
+         * per image is kept, so the current logo and cover stay whatever the undo. */
+        async undo() {
+          const row = await read();
+          if (!row?.before) return;
+          const now = brandingOf(row.now);
+          await write({ ...brandingOf(row.before), logo: now.logo, cover: now.cover }, now);
+        },
+        /** Replaces the logo or the cover. */
+        async putImage(kind: BrandImage, contentType: string, data: Buffer) {
+          const version = Date.now();
+          await db.insert(schema.clinicImage).values({ clinicId, kind, contentType, data }).onConflictDoUpdate({ target: [schema.clinicImage.clinicId, schema.clinicImage.kind], set: { contentType, data, createdAt: new Date(version) } });
+          await this.save({ ...(await this.get()), [kind]: version });
+        },
+        image: async (kind: BrandImage) => (await db.select().from(schema.clinicImage).where(and(eq(schema.clinicImage.clinicId, clinicId), eq(schema.clinicImage.kind, kind))))[0],
       };
     })(),
 
